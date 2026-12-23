@@ -30,14 +30,10 @@ enum AppInfo {
     }
 }
 
-/// Info-Dialog für die Erwachsenen: Name des Kindes, Version, Git-Commit, Copyright und Technik.
+/// Info-Dialog für die Erwachsenen: Version, Git-Commit, Copyright und Technik.
 struct InfoView: View {
     @EnvironmentObject private var player: RadioPlayer
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(Greeting.nameKey) private var name = ""
-    @FocusState private var focus: Field?
-
-    private enum Field { case name, close }
 
     private var sound: String {
         switch player.state {
@@ -51,7 +47,7 @@ struct InfoView: View {
     var body: some View {
         ZStack {
             Color.black.opacity(0.6).ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 30) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Lauschbande").font(.system(size: 60, weight: .heavy, design: .rounded))
                     Text(AppInfo.copyright).font(.system(size: 30, weight: .bold, design: .rounded))
@@ -59,12 +55,11 @@ struct InfoView: View {
                         .font(.system(size: 26, weight: .medium, design: .rounded))
                         .foregroundStyle(.white.opacity(0.8))
                 }
-                nameField
-                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 36, verticalSpacing: 10) {
+                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 36, verticalSpacing: 14) {
                     row("Version", AppInfo.version)
                     row("Git-Commit", AppInfo.commit)
                     row("Quellcode", "github.com/HendrikReh/lauschbande")
-                    Divider().overlay(.white.opacity(0.3)).padding(.vertical, 4)
+                    Divider().overlay(.white.opacity(0.3)).padding(.vertical, 6)
                     row("Ton", sound)
                     row("Programm", "ARD-Programm-API und kinder.wdr.de")
                     row("Gerät", AppInfo.device)
@@ -74,36 +69,11 @@ struct InfoView: View {
                 }
                 Button("Schließen") { dismiss() }
                     .buttonStyle(StageButtonStyle())
-                    .focused($focus, equals: .close)
                     .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 56).padding(.vertical, 40)
+            .padding(56)
             .frame(width: 1240)
             .background(Color(hex: 0x1B2357), in: RoundedRectangle(cornerRadius: 56))
-        }
-        .defaultFocus($focus, .close)
-    }
-
-    private var nameField: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 28) {
-                Text("Name des Kindes").foregroundStyle(Color(hex: 0xFFD166))
-                TextField("Name des Kindes", text: $name)
-                    .textInputAutocapitalization(.words)
-                    .autocorrectionDisabled()
-                    .focused($focus, equals: .name)
-                    .onSubmit { name = Greeting.cleaned(name) }
-                Button("Löschen") {
-                    name = ""
-                    focus = .name   // der Knopf ist jetzt gesperrt und gibt den Fokus ab
-                }
-                .buttonStyle(StageButtonStyle())
-                .disabled(name.isEmpty)
-            }
-            .font(.system(size: 29, weight: .semibold, design: .rounded))
-            Text("Damit begrüßt die App dein Kind. Der Name bleibt auf diesem Apple TV.")
-                .font(.system(size: 26, weight: .medium, design: .rounded))
-                .foregroundStyle(.white.opacity(0.8))
         }
     }
 

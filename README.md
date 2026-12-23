@@ -9,14 +9,50 @@ Tamba tanzt zu den Bässen, Krimela und ihr Kessel folgen den Stimmen, Lumi zaub
 Der Regenbogen ist die Musikanzeige. Bei Pause schlafen alle ein.
 
 In den Nebenrollen: Eine kleine Hexe zieht mit einer Funkelspur über den Himmel und winkt oder fliegt einen Looping.
-Etwa einmal pro Minute tapst eine kleine Katze vorbei, setzt sich hin und schaut heraus. Im Winter hinterlässt sie
-Pfotenspuren im Schnee. Ist in tvOS „Bewegung reduzieren“ eingeschaltet, fällt der Looping weg.
+Etwa einmal pro Minute tapst eine kleine Katze vorbei, setzt sich hin und schaut heraus. Liegt Schnee, hinterlässt
+sie Pfotenspuren. Ist in tvOS „Bewegung reduzieren“ eingeschaltet, fällt der Looping weg.
 
-![Startbildschirm: Hexe, Fee und Einhorn vor dem Regenbogen, dazu die kleine Hexe, die Katze und die nächsten Sendungen](docs/screenshots/start.png)
+![Startbildschirm: Hexe, Fee und Einhorn im Schnee vor dem Regenbogen, dazu die kleine Hexe und die nächsten Sendungen](docs/screenshots/start.png)
 
 | Begrüßung | Pause | Programm |
 | --- | --- | --- |
 | ![Begrüßung „Hallo!“ beim Start](docs/screenshots/begruessung.png) | ![Bei Pause schlafen alle Figuren](docs/screenshots/pause.png) | ![Programmvorschau für die Woche](docs/screenshots/programm.png) |
+
+## Acht Szenen
+
+| Winter | Frühling |
+| --- | --- |
+| ![Winter mit Schnee](docs/screenshots/szene-winter.png) | ![Frühling mit Blüten, Tulpen und Schmetterlingen](docs/screenshots/szene-fruehling.png) |
+| **Ostern** | **Sommer** |
+| ![Ostern mit Hasenohren, Eiern und Körbchen](docs/screenshots/szene-ostern.png) | ![Sommer am Strand mit Sonnenschirm und Sandburg](docs/screenshots/szene-sommer.png) |
+| **Herbst** | **Halloween** |
+| ![Herbst mit bunten Blättern und Drachen](docs/screenshots/szene-herbst.png) | ![Halloween mit lachenden Kürbissen und freundlichen Gespenstern](docs/screenshots/szene-halloween.png) |
+| **Weihnachten** | **Silvester** |
+| ![Weihnachten mit Tannenbaum und Geschenken](docs/screenshots/szene-weihnachten.png) | ![Silvester mit Feuerwerk, Uhr und Luftballons](docs/screenshots/szene-silvester.png) |
+
+Alle Figuren sind in jeder Szene dabei und passend angezogen, auch die kleine Hexe, die Katze und das Mädchen aus der
+Tanzszene. Ohne Einstellung läuft „Winter“. Szenen wechseln mit einer weichen Überblendung, der Ton läuft dabei weiter.
+
+**Tag und Nacht:** Der Himmel folgt der Uhrzeit. Tagsüber scheint die Sonne, morgens und abends dämmert es, nachts
+leuchten Mond und Sterne. Die Zeiten richten sich nach dem Sonnenstand in Köln, im Winter wird es also früher dunkel als
+im Sommer. Das Feuerwerk an Silvester beginnt mit der Dämmerung. Es blüht langsam auf und blitzt nicht.
+
+Zum Testen in Xcode gibt es Startargumente: `-ThemeChoice christmas` legt die Szene fest (weitere Werte stehen in
+`Lauschbande/Theme.swift`), `-StageHour 22.5` zeigt den Himmel von 22:30 Uhr und `-ThemeAfter 10` wechselt bei
+„Zufällig“ und „Der Reihe nach“ alle zehn Sekunden.
+
+## Einstellungen
+
+![Einstellungen mit dem Namen des Kindes, acht Szenen zur Auswahl, Zufällig, Der Reihe nach und dem Wechsel in Minuten](docs/screenshots/einstellungen.png)
+
+Der Zahnrad-Knopf neben „Programm“ öffnet die Einstellungen. Alles gilt sofort und wird nur auf dem Apple TV gespeichert.
+
+- **Szene:** Eine der acht Szenen auswählen, dann bleibt sie immer an.
+- **Zufällig:** Die App sucht die Szenen selbst aus, nie zweimal hintereinander dieselbe.
+- **Der Reihe nach:** Winter, Frühling, Ostern, Sommer, Herbst, Halloween, Weihnachten, Silvester und wieder von vorn.
+- **Wechsel alle:** 1, 5, 15, 30 oder 60 Minuten. Das gilt für „Zufällig“ und „Der Reihe nach“. Auch beim Öffnen der
+  App kommt dann die nächste Szene.
+- **Name des Kindes:** für die [Begrüßung](#namen-für-die-begrüßung-einstellen)
 
 ## Tanzszene statt Bildschirmschoner
 
@@ -37,18 +73,17 @@ den Tanz schon nach fünf Sekunden.
 
 ## Info-Dialog
 
-![Info-Dialog mit dem Namen des Kindes, Version, Git-Commit, Copyright und technischen Angaben](docs/screenshots/info.png)
+![Info-Dialog mit Version, Git-Commit, Copyright und technischen Angaben](docs/screenshots/info.png)
 
-Der runde ⓘ-Knopf neben „Programm“ zeigt Version, Git-Commit, Copyright und technische Angaben, zum Beispiel den
+Der runde ⓘ-Knopf ganz rechts zeigt Version, Git-Commit, Copyright und technische Angaben, zum Beispiel den
 aktuellen Tonweg und das Apple-TV-Modell. Den Commit trägt Xcode bei jedem Build selbst ein. Gibt es Änderungen, die
 noch nicht eingecheckt sind, steht „mit lokalen Änderungen“ dabei. Ohne Git steht dort „unbekannt“.
-Hier lässt sich auch der [Name für die Begrüßung](#namen-für-die-begrüßung-einstellen) einstellen.
 
 ## Namen für die Begrüßung einstellen
 
 Beim Start begrüßt die App das Kind mit Namen, zum Beispiel „Hallo, Mia!“. Ohne Namen sagt sie nur „Hallo!“.
 
-1. Auf dem Startbildschirm den ⓘ-Knopf drücken.
+1. Auf dem Startbildschirm den Zahnrad-Knopf drücken.
 2. „Name des Kindes“ auswählen, den Namen eintippen und mit „Fertig“ bestätigen. „Löschen“ entfernt ihn wieder.
 
 Der neue Name gilt ab der nächsten Begrüßung, also beim nächsten Öffnen der App. Er wird nur auf dem Apple TV

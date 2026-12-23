@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Greeting {
-    /// Unter diesem Schlüssel legt der Info-Dialog den Namen ab, nur auf diesem Apple TV.
+    /// Unter diesem Schlüssel legen die Einstellungen den Namen ab, nur auf diesem Apple TV.
     static let nameKey = "ChildName"
 
     static var text: String {

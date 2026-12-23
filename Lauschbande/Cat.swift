@@ -43,7 +43,7 @@ struct CatWalk {
 
 extension Characters {
     /// Kleine Katze, schaut nach rechts. `sit` 0…1: setzt sich und dreht den Kopf zum Zuschauer.
-    static func cat(_ g: GraphicsContext, time t: Double, distance: Double, sit: Double) {
+    static func cat(_ g: GraphicsContext, time t: Double, distance: Double, sit: Double, theme: Theme = .winter) {
         func p(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x, y: y) }
         func mix(_ a: Double, _ b: Double) -> Double { a + (b - a) * sit }
         let fur = Color(hex: 0x5D5678), dark = Color(hex: 0x453F5E), white = Color(hex: 0xFFF6EE), pink = Color(hex: 0xFF9DB5)
@@ -109,9 +109,28 @@ extension Characters {
         h.curve(p(look - 6, 11), p(look - 3, 15), p(look, 10), dark, 2.2)
         h.curve(p(look, 10), p(look + 3, 15), p(look + 6, 11), dark, 2.2)
 
+        switch theme {
+        case .christmas:   // Rentiergeweih
+            for side in [-1.0, 1.0] {
+                h.line([p(side * 9, -24), p(side * 15, -46), p(side * 25, -54)], Color(hex: 0x9A6236), 5)
+                h.line([p(side * 14, -42), p(side * 7, -54)], Color(hex: 0x9A6236), 5)
+            }
+            h.curve(p(-22, -19), p(0, -29), p(22, -19), Color(hex: 0xD8344A), 5)
+        case .newYear: h.placed(0, -21, scale: 0.42, turn: 8).partyHat(0xE8435A, 0xFFE27A, t)
+        case .halloween:   // Hexenhütchen
+            h.shape([p(-15, -23), p(15, -23), p(6, -54)], Color(hex: 0x5C3FA8), round: 4)
+            h.oval(0, -22, 27, 5, Color(hex: 0x5C3FA8))
+            h.line([p(-12, -28), p(12, -28)], Color(hex: 0xFF8A2A), 5)
+        case .easter: h.placed(0, -20, scale: 0.55).bunnyEars(t, band: false); h.curve(p(-22, -17), p(0, -29), p(22, -17), Color(hex: 0xFF9FC4), 5)
+        case .spring: h.flower(20, -24, 6, 0xFFFFFF, center: 0xFFC843)
+        case .summer: h.placed(look, -1).sunglasses(12, 10, 0xFF6FA5)
+        case .autumn: h.leaf(3, -30, 14, 0xD9532F, turn: 0.9)
+        case .winter: break
+        }
+
         // Halsband mit Glöckchen
         let neck = p(mix(42, 20), mix(-53, -69) - bob)
-        g.curve(p(neck.x - 15, neck.y), p(neck.x, neck.y + 9), p(neck.x + 15, neck.y), Color(hex: 0xE8435A), 6)
+        g.curve(p(neck.x - 15, neck.y), p(neck.x, neck.y + 9), p(neck.x + 15, neck.y), Color(hex: Costume.of(theme).collar), 6)
         g.oval(neck.x, neck.y + 8 + sin(step * 2) * 1.5 * (1 - sit), 6, 6, Color(hex: 0xFFC843))
     }
 }
