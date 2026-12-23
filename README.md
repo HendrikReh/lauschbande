@@ -35,6 +35,14 @@ Vollbild. Alle bewegen sich zur Musik und tauschen immer wieder die Plätze, dam
 Die Zeiten stehen in `Lauschbande/DanceMode.swift`. Zum Testen startet `-DanceAfter 5` als Startargument in Xcode
 den Tanz schon nach fünf Sekunden.
 
+## Info-Dialog
+
+![Info-Dialog mit Version, Git-Commit, Copyright und technischen Angaben](docs/screenshots/info.png)
+
+Der runde ⓘ-Knopf neben „Programm“ zeigt Version, Git-Commit, Copyright und technische Angaben, zum Beispiel den
+aktuellen Tonweg und das Apple-TV-Modell. Den Commit trägt Xcode bei jedem Build selbst ein. Gibt es Änderungen, die
+noch nicht eingecheckt sind, steht „mit lokalen Änderungen“ dabei. Ohne Git steht dort „unbekannt“.
+
 ## Namen für die Begrüßung einstellen
 
 Beim Start begrüßt die App das Kind mit Namen, zum Beispiel „Hallo, Mia!“. Der Name steht absichtlich nicht im
