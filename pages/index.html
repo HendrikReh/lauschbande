@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lauschbande · Radio hören, Einhorn tanzen sehen</title>
+  <meta name="description" content="Eine private Apple-TV-App für das MausRadio: Livestream, Programmvorschau und eine Hexe, eine Fee und ein Einhorn, die zur Musik tanzen.">
+  <meta name="theme-color" content="#141a3c">
+  <link rel="canonical" href="https://hendrikreh.github.io/lauschbande/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Lauschbande · Radio hören, Einhorn tanzen sehen">
+  <meta property="og:description" content="Eine private Apple-TV-App für das MausRadio, mit Hexe, Fee und Einhorn.">
+  <meta property="og:url" content="https://hendrikreh.github.io/lauschbande/">
+  <meta property="og:image" content="https://hendrikreh.github.io/lauschbande/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hexe Krimela, Fee Lumi und Einhorn Tamba tanzen vor einem Regenbogen im Schnee.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+
+  <header class="wrap bar">
+    <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="40" height="40">Lauschbande</a>
+    <nav aria-label="Hauptmenü">
+      <a href="#bande">Die Bande</a>
+      <a href="#programm">Programm</a>
+      <a href="#installieren">Installieren</a>
+      <a class="outline" href="https://github.com/HendrikReh/lauschbande">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="intro">
+        <h1 id="headline">Radio hören, Einhorn tanzen&nbsp;sehen</h1>
+        <p>Die Lauschbande bringt das MausRadio des WDR auf den Apple&nbsp;TV. Eine Hexe, eine Fee und ein Einhorn tanzen live zur Musik.</p>
+        <div class="actions">
+          <a class="button" href="#installieren">Selbst installieren</a>
+          <a class="more" href="https://github.com/HendrikReh/lauschbande">Code ansehen</a>
+        </div>
+        <p class="note">Ein privates Projekt, kein Angebot des WDR.</p>
+      </div>
+      <figure class="tv" id="tv">
+        <div class="screen">
+          <video poster="assets/stage-awake.webp" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="Hexe, Fee und Einhorn tanzen vor einem Regenbogen, dessen Farben im Takt breiter werden.">
+            <source src="assets/stage.mp4" type="video/mp4">
+          </video>
+          <img class="asleep" src="assets/stage-asleep.webp" width="1280" height="720" alt="" aria-hidden="true">
+        </div>
+        <figcaption>
+          <button class="button" type="button" id="toggle" hidden>Pause</button>
+          <span id="mood" role="status">Aus dem Code der App gezeichnet, hier ohne Ton.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="snow" id="bande" aria-labelledby="bande-title">
+      <div class="wrap">
+        <h2 id="bande-title">Jede hört auf etwas anderes</h2>
+        <p class="lead">Die App misst den Ton, während er läuft. Tiefe, mittlere und hohe Töne bewegen je eine Figur.</p>
+        <ul class="cast">
+          <li>
+            <img src="assets/tamba.webp" alt="Tamba, ein weißes Einhorn mit bunter Lockenmähne" width="920" height="1080" loading="lazy">
+            <h3>Tamba</h3>
+            <p>hüpft zu den <strong>Bässen</strong>. Je kräftiger der Schlag, desto heller leuchtet das Horn.</p>
+          </li>
+          <li>
+            <img src="assets/krimela.webp" alt="Krimela, eine Hexe mit goldener Brille und Zauberkessel" width="920" height="1080" loading="lazy">
+            <h3>Krimela</h3>
+            <p>singt mit den <strong>Stimmen</strong>. Wird viel erzählt, blubbert ihr Kessel.</p>
+          </li>
+          <li>
+            <img src="assets/lumi.webp" alt="Lumi, eine Fee mit türkisem Haar und Zauberstab" width="920" height="1080" loading="lazy">
+            <h3>Lumi</h3>
+            <p>zaubert zu den <strong>hohen Tönen</strong>. Dann sprüht ihr Stab Sterne.</p>
+          </li>
+        </ul>
+        <p class="rainbow-note">Der Regenbogen hört alles: Jede seiner sieben Farben gehört zu einem Teil der Musik.</p>
+      </div>
+    </section>
+
+    <section class="wrap split" id="programm" aria-labelledby="programm-title">
+      <div>
+        <h2 id="programm-title">Was kommt als Nächstes?</h2>
+        <p>Auf dem Startbildschirm stehen das laufende Lied und die nächsten vier Sendungen. Ein Klick auf „Programm“ öffnet die ganze Woche.</p>
+        <p>Die nächsten Stunden kommen direkt vom WDR. Für die Tage danach zeigt die App die festen Sendungen.</p>
+      </div>
+      <a class="shot" href="assets/programm.png"><img src="assets/programm.png" alt="Programmvorschau mit einer Karte pro Tag. Heute sind elf Sendungen mit Uhrzeit zu sehen." width="1280" height="720" loading="lazy"></a>
+    </section>
+
+    <section class="wrap split flip" aria-labelledby="hallo-title">
+      <div>
+        <h2 id="hallo-title">Hallo, Mia!</h2>
+        <p>Beim Start begrüßt die App dein Kind mit Namen. Den Namen trägst du vor dem Bauen in eine Datei ein, die nur auf deinem Mac liegt. Ohne Namen sagt die Bande einfach „Hallo!“.</p>
+      </div>
+      <a class="shot" href="assets/begruessung.png"><img src="assets/begruessung.png" alt="Startbildschirm mit der Begrüßung „Hallo! Schön, dass du da bist.“ über dem Regenbogen." width="1280" height="720" loading="lazy"></a>
+    </section>
+
+    <section class="install" id="installieren" aria-labelledby="install-title">
+      <div class="wrap">
+        <h2 id="install-title">Auf den eigenen Fernseher holen</h2>
+        <p class="lead">Die App gibt es nicht im App Store. Du baust sie selbst und installierst sie über TestFlight.</p>
+        <div class="columns">
+          <div>
+            <h3>Das brauchst du</h3>
+            <ul class="needs">
+              <li>einen Apple TV mit tvOS 17 oder neuer</li>
+              <li>einen Mac mit Xcode</li>
+              <li>ein kostenpflichtiges Apple-Entwicklerkonto</li>
+            </ul>
+            <p>Die Registrierung bei Apple dauert länger als das Bauen. Die <a href="https://github.com/HendrikReh/lauschbande#zu-testflight-hochladen">Anleitung</a> führt Schritt für Schritt hindurch.</p>
+            <p>Eine TestFlight-Version läuft 90&nbsp;Tage. Danach lädst du sie mit demselben Befehl neu hoch.</p>
+          </div>
+          <ol class="commands">
+            <li>
+              <h3>Code holen</h3>
+              <div class="code"><pre tabindex="0"><code>git clone https://github.com/HendrikReh/lauschbande.git
+cd lauschbande</code></pre></div>
+            </li>
+            <li>
+              <h3>Eigene Werte in <code>Local.xcconfig</code> eintragen</h3>
+              <div class="code"><pre tabindex="0"><code>GREETING_NAME = Mia
+PRODUCT_BUNDLE_IDENTIFIER = com.example.lauschbande
+DEVELOPMENT_TEAM = ABCDE12345</code></pre></div>
+            </li>
+            <li>
+              <h3>App bei Apple anlegen und hochladen</h3>
+              <div class="code"><pre tabindex="0"><code>./Tools/testflight.sh</code></pre></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Hendrik Reh</span>
+      <a href="https://github.com/HendrikReh/lauschbande">Code</a>
+      <a href="https://github.com/HendrikReh/lauschbande#datenquellen">Datenquellen</a>
+      <a href="https://github.com/HendrikReh">Weitere Projekte</a>
+      <span class="legal">MausRadio ist ein Programm des WDR. Dieses Projekt steht in keiner Verbindung zum WDR.</span>
+    </div>
+  </footer>
+</body>
+</html>
