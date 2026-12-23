@@ -32,6 +32,9 @@ jobs:
         run: |
           cp -R pages _site
           cp docs/screenshots/programm.png docs/screenshots/begruessung.png _site/assets/
+          # New file addresses per release, so browsers never mix an old stylesheet with a new page.
+          sed -i -E "s/(style\.css|site\.js)\"/\1?v=${GITHUB_SHA::7}\"/" _site/index.html
+          grep -c "?v=${GITHUB_SHA::7}" _site/index.html
       - name: Upload site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
