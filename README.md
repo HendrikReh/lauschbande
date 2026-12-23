@@ -31,7 +31,8 @@ sie Pfotenspuren. Ist in tvOS „Bewegung reduzieren“ eingeschaltet, fällt de
 | ![Weihnachten mit Tannenbaum und Geschenken](docs/screenshots/szene-weihnachten.png) | ![Silvester mit Feuerwerk, Uhr und Luftballons](docs/screenshots/szene-silvester.png) |
 
 Alle Figuren sind in jeder Szene dabei und passend angezogen, auch die kleine Hexe, die Katze und das Mädchen aus der
-Tanzszene. Ohne Einstellung läuft „Winter“. Szenen wechseln mit einer weichen Überblendung, der Ton läuft dabei weiter.
+Tanzszene. Ohne Einstellung kommt die Szene, die zum Datum passt. Szenen wechseln mit einer weichen Überblendung, der
+Ton läuft dabei weiter.
 
 **Tag und Nacht:** Der Himmel folgt der Uhrzeit. Tagsüber scheint die Sonne, morgens und abends dämmert es, nachts
 leuchten Mond und Sterne. Die Zeiten richten sich nach dem Sonnenstand in Köln, im Winter wird es also früher dunkel als
@@ -49,8 +50,8 @@ die an diesem Tag von selbst käme.
 Der Zahnrad-Knopf neben „Programm“ öffnet die Einstellungen. Alles gilt sofort und wird nur auf dem Apple TV gespeichert.
 
 - **Szene:** Eine der acht Szenen auswählen, dann bleibt sie immer an.
-- **Passend zum Datum:** Feste und Jahreszeiten kommen von selbst, der Wechsel passiert kurz nach Mitternacht
-  (siehe unten).
+- **Passend zum Datum:** Das ist der Standard. Feste und Jahreszeiten kommen von selbst, der Wechsel passiert kurz
+  nach Mitternacht (siehe unten).
 - **Zufällig:** Die App sucht die Szenen selbst aus, nie zweimal hintereinander dieselbe.
 - **Der Reihe nach:** Winter, Frühling, Ostern, Sommer, Herbst, Halloween, Weihnachten, Silvester und wieder von vorn.
 - **Wechsel alle:** 1, 5, 15, 30 oder 60 Minuten. Das gilt für „Zufällig“ und „Der Reihe nach“. Auch beim Öffnen der

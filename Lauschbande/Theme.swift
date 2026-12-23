@@ -58,12 +58,12 @@ enum Theme: String, CaseIterable, Identifiable {
 enum ThemeChoice: Equatable {
     case fixed(Theme), date, random, sequence
 
+    /// Solange niemand etwas einstellt, passt die Szene zum Datum.
     init(stored: String?) {
         switch stored {
-        case "date": self = .date
         case "random": self = .random
         case "sequence": self = .sequence
-        default: self = .fixed(stored.flatMap(Theme.init) ?? .winter)
+        default: self = stored.flatMap(Theme.init).map(Self.fixed) ?? .date
         }
     }
 
