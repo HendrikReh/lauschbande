@@ -8,14 +8,28 @@ Einhorn Tamba, Fee Lumi und die nette Hexe Krimela sind eigene Figuren, komplett
 Tamba tanzt zu den Bässen, Krimela und ihr Kessel folgen den Stimmen, Lumi zaubert zu den hohen Tönen.
 Der Regenbogen ist die Musikanzeige. Bei Pause schlafen alle ein.
 
-Läuft Musik und niemand drückt zwei Minuten lang eine Taste, tanzt ein Kind mit der Bande im Vollbild.
-Die Szene ersetzt in der App den Bildschirmschoner von Apple. Jede Taste führt zurück.
-
 ![Startbildschirm: Hexe, Fee und Einhorn vor dem Regenbogen, daneben die nächsten Sendungen](docs/screenshots/start.png)
 
 | Begrüßung | Pause | Programm |
 | --- | --- | --- |
 | ![Begrüßung „Hallo!“ beim Start](docs/screenshots/begruessung.png) | ![Bei Pause schlafen alle Figuren](docs/screenshots/pause.png) | ![Programmvorschau für die Woche](docs/screenshots/programm.png) |
+
+## Tanzszene statt Bildschirmschoner
+
+![Tanzszene: Ein Mädchen mit braunen Zöpfen tanzt mit Einhorn, Fee und Hexe unter dem Regenbogen](docs/screenshots/tanzszene.png)
+
+Läuft Musik und niemand drückt zwei Minuten lang eine Taste, tanzt ein Mädchen mit Tamba, Lumi und Krimela im
+Vollbild. Alle bewegen sich zur Musik und tauschen immer wieder die Plätze, damit sich möglichst nichts einbrennt.
+
+- **Zurück:** OK, Zurück und die Pfeiltasten beenden den Tanz, die Musik läuft weiter. Die Pause-Taste hält auch
+  die Musik an.
+- **Bildschirmschoner von Apple:** tvOS erlaubt Apps keinen eigenen Bildschirmschoner für das ganze Gerät.
+  Lauschbande hält ihn deshalb nur zurück, solange die App offen ist und Musik läuft. Bei Pause oder ohne Internet
+  darf er wieder kommen.
+- **Einschlafen:** Drei Stunden nach Beginn des Tanzes darf das Apple TV wieder von selbst ausgehen.
+
+Die Zeiten stehen in `Lauschbande/DanceMode.swift`. Zum Testen startet `-DanceAfter 5` als Startargument in Xcode
+den Tanz schon nach fünf Sekunden.
 
 ## Namen für die Begrüßung einstellen
 

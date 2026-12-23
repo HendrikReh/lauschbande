@@ -29,6 +29,7 @@
     <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="40" height="40">Lauschbande</a>
     <nav aria-label="Hauptmenü">
       <a href="#bande">Die Bande</a>
+      <a href="#tanzen">Tanzen</a>
       <a href="#programm">Programm</a>
       <a href="#installieren">Installieren</a>
       <a class="outline" href="https://github.com/HendrikReh/lauschbande">GitHub</a>
@@ -89,6 +90,20 @@
       </div>
     </section>
 
+    <section class="wrap split flip" id="tanzen" aria-labelledby="tanz-title">
+      <div>
+        <h2 id="tanz-title">Tanzen statt Bildschirmschoner</h2>
+        <p>Läuft Musik und niemand drückt zwei Minuten lang eine Taste, kommt ein Mädchen mit Zöpfen dazu. Dann tanzen alle vier im Vollbild und tauschen dabei die Plätze.</p>
+        <p>Solange Musik läuft, hält die App den Bildschirmschoner von Apple zurück. Ein Druck auf OK, Zurück oder eine Pfeiltaste beendet den Tanz, das Radio spielt weiter.</p>
+        <button class="quiet" type="button" id="dance-toggle" hidden>Animation anhalten</button>
+      </div>
+      <div class="shot">
+        <video id="dance" poster="assets/dance.webp" width="960" height="540" muted loop playsinline preload="none" aria-label="Ein Mädchen mit braunen Zöpfen tanzt mit Einhorn, Fee und Hexe unter dem Regenbogen.">
+          <source src="assets/dance.mp4" type="video/mp4">
+        </video>
+      </div>
+    </section>
+
     <section class="wrap split" id="programm" aria-labelledby="programm-title">
       <div>
         <h2 id="programm-title">Was kommt als Nächstes?</h2>
@@ -98,7 +113,7 @@
       <a class="shot" href="assets/programm.png"><img src="assets/programm.png" alt="Programmvorschau mit einer Karte pro Tag. Heute sind elf Sendungen mit Uhrzeit zu sehen." width="1280" height="720" loading="lazy"></a>
     </section>
 
-    <section class="wrap split flip" aria-labelledby="hallo-title">
+    <section class="wrap split flip last" aria-labelledby="hallo-title">
       <div>
         <h2 id="hallo-title">Hallo, Mia!</h2>
         <p>Beim Start begrüßt die App dein Kind mit Namen. Den Namen trägst du vor dem Bauen in eine Datei ein, die nur auf deinem Mac liegt. Ohne Namen sagt die Bande einfach „Hallo!“.</p>

@@ -20,6 +20,21 @@ toggle.addEventListener('click', () => {
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) show(false, 'Pssst, alle schlafen.');
 else show(true);
 
+// Die Tanzszene läuft nur, solange sie zu sehen ist.
+const dance = document.getElementById('dance');
+const danceToggle = document.getElementById('dance-toggle');
+let wantsDance = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let danceVisible = false;
+function updateDance() {
+  danceToggle.textContent = wantsDance ? 'Animation anhalten' : 'Animation abspielen';
+  if (wantsDance && danceVisible) dance.play().catch(() => {});
+  else dance.pause();
+}
+danceToggle.hidden = false;
+danceToggle.addEventListener('click', () => { wantsDance = !wantsDance; updateDance(); });
+new IntersectionObserver(([entry]) => { danceVisible = entry.isIntersecting; updateDance(); }, { threshold: 0.25 }).observe(dance);
+updateDance();
+
 for (const block of document.querySelectorAll('.code')) {
   const button = document.createElement('button');
   button.type = 'button';
