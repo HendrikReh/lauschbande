@@ -8,6 +8,7 @@ struct HomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsWeek = false
     @State private var showsInfo = false
+    @State private var showsSettings = false
     @State private var greets = false
     @State private var greetingRound = 0
     @State private var wasInBackground = false
@@ -44,6 +45,8 @@ struct HomeView: View {
                     Button { showsWeek = true } label: {
                         Label("Programm", systemImage: "calendar").frame(minWidth: 230)
                     }
+                    Button { showsSettings = true } label: { Image(systemName: "gearshape.fill") }
+                        .accessibilityLabel("Einstellungen")
                     Button { showsInfo = true } label: { Image(systemName: "info.circle") }
                         .accessibilityLabel("Info")
                 }
@@ -71,6 +74,9 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showsInfo) {
             InfoView().presentationBackground(.clear).onPlayPauseCommand { player.toggle() }
         }
+        .fullScreenCover(isPresented: $showsSettings) {
+            SettingsView().presentationBackground(.clear).onPlayPauseCommand { player.toggle() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in types = true }
         .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidEndEditingNotification)) { _ in types = false }
         .task(id: watch) { await waitForDance() }
@@ -96,6 +102,7 @@ struct HomeView: View {
         guard !Task.isCancelled else { return }
         showsWeek = false
         showsInfo = false
+        showsSettings = false
         withAnimation(.easeInOut(duration: 1.2)) { dances = true }
         // Schläft das Kind ein, soll das Apple TV irgendwann trotzdem ausgehen dürfen.
         try? await Task.sleep(for: .seconds(DanceWatch.restsAfter))

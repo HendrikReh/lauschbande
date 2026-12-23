@@ -65,6 +65,13 @@ figcaption { display: flex; align-items: center; gap: 20px; margin-top: 20px; co
 .flip > div:first-child { order: 2; }
 .shot img, .shot video { width: 100%; border-radius: 18px; border: 1px solid rgb(255 255 255 / .18); }
 
+.scenes { padding-top: 88px; }
+.scenes ul { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
+.scenes li img { width: 100%; border-radius: 14px; border: 1px solid rgb(255 255 255 / .18); }
+.scenes li h3 { margin-top: 10px; font-size: 1.15rem; }
+.scenes .split { padding-top: 56px; }
+.scenes .split h3 { font-size: 1.6rem; font-weight: 800; }
+
 .quiet { margin-top: 22px; background: none; color: #fff; border: 2px solid rgb(255 255 255 / .4); border-radius: 99px; padding: 8px 20px; font: 600 1rem var(--round); cursor: pointer; }
 .quiet:hover { border-color: #fff; }
 
@@ -98,7 +105,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; }
   .hero { padding: 24px 0 64px; }
   .flip > div:first-child { order: 0; }
   .snow, .install { padding: 64px 0; }
-  .split { padding-top: 64px; }
+  .split, .scenes { padding-top: 64px; }
+  .scenes ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
   .cast { grid-template-columns: 1fr; gap: 30px; }
   .cast li { display: grid; grid-template-columns: 128px 1fr; column-gap: 20px; align-content: center; }
   .cast img { grid-row: 1 / 3; width: 128px; margin: 0; }

@@ -1,36 +1,27 @@
 import SwiftUI
 
-/// Zeichnet die ganze Bühne: Himmel, Schnee, Regenbogen und die Lauschbande.
+/// Zeichnet die ganze Bühne: Regenbogen und Lauschbande vor der Kulisse der Szene (siehe Scenery.swift).
 struct StageScene {
-    var pose: Pose
-    var bands: [Float]
-    var date: Date
+    let pose: Pose
+    let bands: [Float]
+    let date: Date
     /// Bei „Bewegung reduzieren“ fliegt die Hexe ruhig geradeaus.
-    var calm = false
+    let calm: Bool
+    /// 0 = Tag, 1 = Dämmerung, 2 = Nacht
+    let darkness: Double
 
-    private struct Sky {
-        let top, bottom, far, near: Color
-        let night: Bool
+    init(pose: Pose, bands: [Float], date: Date, calm: Bool = false) {
+        self.pose = pose
+        self.bands = bands
+        self.date = date
+        self.calm = calm
+        darkness = Daylight.darkness(at: date)
     }
 
-    private var sky: Sky {
-        switch Schedule.calendar.component(.hour, from: date) {
-        case 8..<16:
-            return Sky(top: Color(hex: 0x2F7FC4), bottom: Color(hex: 0xA9DDEB), far: Color(hex: 0x7FBFA8),
-                       near: Color(hex: 0x4E9C7F), night: false)
-        case 6..<8, 16..<19:
-            return Sky(top: Color(hex: 0x3B2C73), bottom: Color(hex: 0xF08A7B), far: Color(hex: 0x6A4C8C),
-                       near: Color(hex: 0x4A3470), night: false)
-        default:
-            return Sky(top: Color(hex: 0x0D1236), bottom: Color(hex: 0x36418A), far: Color(hex: 0x2A3570),
-                       near: Color(hex: 0x1D2654), night: true)
-        }
-    }
-
-    private var winter: Bool { [12, 1, 2].contains(Schedule.calendar.component(.month, from: date)) }
+    var theme: Theme { pose.theme }
 
     /// Reproduzierbare Pseudozufallszahl 0…1
-    private func noise(_ i: Int, _ salt: Double) -> Double {
+    func noise(_ i: Int, _ salt: Double) -> Double {
         let v = sin(Double(i) * 12.9898 + salt * 78.233) * 43758.5453
         return v - v.rounded(.down)
     }
@@ -38,9 +29,10 @@ struct StageScene {
     /// Entwurfsfläche 1920 × 1080
     func draw(_ g: GraphicsContext) {
         let t = pose.time
-        backdrop(g)
+        backdrop(g, dances: false)
         rainbow(g, center: CGPoint(x: 720, y: 850))
         hills(g)
+        props(g, dances: false)
         if pose.awake {
             notes(g, t)
             // Eine zweite Hexe zieht ab und zu ihre Runde, zwei kleine Feen flattern mit.
@@ -71,7 +63,7 @@ struct StageScene {
                        at: CGPoint(x: 850 + f * 70, y: 470 - f * 120))
             }
         }
-        snowfall(g)
+        weather(g)
     }
 
     /// Vollbild statt Bildschirmschoner: Das Kind tanzt mit der Bande. Alles bleibt in Bewegung
@@ -82,12 +74,13 @@ struct StageScene {
         g.translateBy(x: 960 + sin(t * 0.05) * 46, y: 1080)
         g.scaleBy(x: 1.08, y: 1.08)
         g.translateBy(x: -960, y: -1080 + sin(t * 0.037) * 20 + 20)
-        backdrop(g)
+        backdrop(g, dances: true)
         var arch = g
         arch.translateBy(x: 960, y: 900)
         arch.scaleBy(x: 1.3, y: 1.25)
         rainbow(arch, center: .zero)
         hills(g)
+        props(g, dances: true)
         witch(g, height: 285, size: 1.05)
         notes(g, t, width: 1580)
 
@@ -101,7 +94,7 @@ struct StageScene {
             [Characters.krimela, { Characters.lumi($0, $1) }, Characters.child, Characters.tamba][dancer.id](c, own)
         }
         cat(g, ground: 985, size: 1.25)
-        snowfall(g)
+        weather(g)
     }
 
     /// Die kleine Hexe und ihre Funkelspur. Die Spur folgt der Flugbahn und zeichnet so den Looping nach.
@@ -130,12 +123,12 @@ struct StageScene {
 
     private func cat(_ g: GraphicsContext, ground: Double, size: Double) {
         let walk = CatWalk(at: pose.time)
-        if winter {
+        if theme.hasSnow {
             for print in walk.prints {
                 var c = g
                 c.translateBy(x: print.x, y: ground + print.side * 4 * size)
                 c.scaleBy(x: walk.toLeft ? -size : size, y: size * 0.6)
-                let color = Color(hex: sky.night ? 0x7488C0 : 0xA9BCE0).opacity(print.strength * 0.9)
+                let color = blend(0xA9BCE0, 0xA9BCE0, 0x7488C0).opacity(print.strength * 0.9)
                 c.oval(0, 0, 5.5, 5, color)
                 for i in -1...1 { c.oval(8 - abs(Double(i)) * 2, Double(i) * 6, 2.4, 2.4, color) }
             }
@@ -144,41 +137,7 @@ struct StageScene {
         var c = g
         c.translateBy(x: walk.x(at: walk.distance), y: ground)
         c.scaleBy(x: walk.toLeft ? -size : size, y: size)
-        Characters.cat(c, time: pose.time, distance: walk.distance, sit: walk.sit)
-    }
-
-    private func backdrop(_ g: GraphicsContext) {
-        let t = pose.time, sky = self.sky
-        let full = CGRect(x: -200, y: 0, width: 2320, height: 1080)   // Rand für das Top-Shelf-Bild
-        g.fill(Path(full), with: .linearGradient(Gradient(colors: [sky.top, sky.bottom]),
-                                                  startPoint: .zero, endPoint: CGPoint(x: 0, y: 800)))
-        if sky.night {
-            for i in 0..<70 {
-                let twinkle = 0.45 + 0.4 * sin(t * (0.6 + noise(i, 3)) + Double(i))
-                let r = 1.5 + noise(i, 4) * 2.5
-                g.oval(noise(i, 1) * 1920, noise(i, 2) * 520, r, r, .white.opacity(max(0.1, twinkle)))
-            }
-        }
-    }
-
-    private func hills(_ g: GraphicsContext) {
-        let sky = self.sky, snow = Color(hex: 0xEAF3FF)
-        g.oval(420, 1130, 980, 420, winter ? snow.opacity(sky.night ? 0.35 : 0.7) : sky.far)
-        g.oval(1560, 1150, 1000, 440, winter ? snow.opacity(sky.night ? 0.28 : 0.6) : sky.far)
-        g.oval(860, 1330, 1700, 560, winter ? (sky.night ? Color(hex: 0xA9BCE8) : snow) : sky.near)
-    }
-
-    private func snowfall(_ g: GraphicsContext) {
-        let t = pose.time
-        if winter {
-            for i in 0..<80 {
-                let speed = 26 + noise(i, 7) * 44
-                let y = (noise(i, 6) * 1100 + t * speed).truncatingRemainder(dividingBy: 1100) - 10
-                let x = noise(i, 5) * 1920 + sin(t * 0.6 + Double(i)) * 24
-                let r = 2.5 + noise(i, 8) * 4
-                g.oval(x, y, r, r, .white.opacity(0.75))
-            }
-        }
+        Characters.cat(c, time: pose.time, distance: walk.distance, sit: walk.sit, theme: theme)
     }
 
     /// Der Regenbogen ist die Musikanzeige: jede Farbe gehört zu zwei Frequenzbändern,
@@ -291,29 +250,43 @@ enum Dance {
 struct StageView: View {
     var dances = false
     @EnvironmentObject private var player: RadioPlayer
+    @EnvironmentObject private var show: ThemeShow
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 0.5 : 1.0 / 60)) { timeline in
+        // Überblendet wird auch bei „Bewegung reduzieren“ weich, nur die Figuren bleiben dann bei zwei Bildern pro Sekunde.
+        TimelineView(.animation(minimumInterval: reduceMotion && show.previous == nil ? 0.5 : 1.0 / 60)) { timeline in
             Canvas { context, size in
                 var g = context
                 g.scaleBy(x: size.width / 1920, y: size.height / 1080)
-                let scene = scene(at: timeline.date)
-                dances ? scene.drawDance(g) : scene.draw(g)
+                let fade = show.fade(at: timeline.date)
+                if let previous = show.previous, fade < 1 {
+                    draw(previous, at: timeline.date, in: g)
+                    g.opacity = fade
+                    g.drawLayer { draw(show.current, at: timeline.date, in: $0) }
+                } else {
+                    draw(show.current, at: timeline.date, in: g)
+                }
             }
         }
         .accessibilityHidden(true)
     }
 
-    private func scene(at date: Date) -> StageScene {
-        let time = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86_400)
+    private func draw(_ theme: Theme, at date: Date, in g: GraphicsContext) {
+        let scene = scene(theme, at: date)
+        dances ? scene.drawDance(g) : scene.draw(g)
+    }
+
+    private func scene(_ theme: Theme, at date: Date) -> StageScene {
+        var time = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86_400)
+        if reduceMotion { time = (time * 2).rounded(.down) / 2 }
         let playing = player.state == .playing
         var levels = playing ? player.levels.current : .init()
         if playing && player.usesFallback {
             levels.bands = levels.bands.indices.map { Float(0.35 + 0.3 * sin(time * 4 + Double($0) * 0.8)) }
         }
         let pose = Pose(bass: levels.bass, mid: levels.mid, treble: levels.treble,
-                        time: time, awake: player.wantsToPlay)
-        return StageScene(pose: pose, bands: levels.bands, date: date, calm: reduceMotion)
+                        time: time, awake: player.wantsToPlay, theme: theme)
+        return StageScene(pose: pose, bands: levels.bands, date: Daylight.stageDate(date), calm: reduceMotion)
     }
 }
