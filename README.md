@@ -17,15 +17,15 @@ Der Regenbogen ist die Musikanzeige. Bei Pause schlafen alle ein.
 Beim Start begrüßt die App das Kind mit Namen, zum Beispiel „Hallo, Mia!“. Der Name steht absichtlich nicht im
 Repository, sondern in der Datei `Local.xcconfig`, die Git ignoriert. Ohne diese Datei sagt die App nur „Hallo!“.
 
-1. Im Projektordner `Local.xcconfig` anlegen oder ändern:
+1. Im Projektordner die Datei `Local.xcconfig` anlegen, falls sie fehlt, und diese Zeile eintragen:
 
-   ```bash
-   echo 'GREETING_NAME = Mia' > Local.xcconfig
+   ```
+   GREETING_NAME = Mia
    ```
 
 2. Die App neu bauen oder mit `./Tools/testflight.sh` neu hochladen. Der Name wird beim Bauen fest eingetragen.
 
-Nach einem neuen Klon muss die Datei wieder angelegt werden. `Config.xcconfig` enthält nur den leeren Standardwert
+Nach einem neuen Klon muss die Datei wieder angelegt werden. `Config.xcconfig` enthält nur die Standardwerte
 und sollte nicht geändert werden, sonst landet der Name in Git.
 
 ## Datenquellen
@@ -42,13 +42,30 @@ läuft der Ton weiter und die Vorschau nutzt den Wochenplan.
 
 ## Zu TestFlight hochladen
 
-1. In Xcode unter Settings > Accounts mit der Apple-ID des Entwicklerkontos anmelden.
-2. In App Store Connect eine App anlegen: Plattform tvOS, Bundle-ID `de.hendrikreh.lauschbande`.
-3. Falls gewünscht, den [Namen für die Begrüßung](#namen-für-die-begrüßung-einstellen) einstellen.
-4. `./Tools/testflight.sh` ausführen.
-5. In App Store Connect unter TestFlight eine interne Gruppe mit der eigenen Apple-ID anlegen.
-6. Auf dem Apple TV die App „TestFlight“ öffnen und Lauschbande installieren.
+Voraussetzung ist ein kostenpflichtiges Apple-Entwicklerkonto.
 
-TestFlight-Builds laufen nach 90 Tagen ab. Danach Schritt 4 wiederholen.
+1. In Xcode unter Settings > Accounts mit der Apple-ID des Entwicklerkontos anmelden.
+2. Eine **eigene** Bundle-ID wählen. Sie muss weltweit eindeutig sein, `de.hendrikreh.lauschbande` ist bereits
+   belegt. Die Bundle-ID und die eigene Team-ID (zu finden unter
+   [developer.apple.com/account](https://developer.apple.com/account)) in `Local.xcconfig` eintragen:
+
+   ```
+   PRODUCT_BUNDLE_IDENTIFIER = com.example.lauschbande
+   DEVELOPMENT_TEAM = ABCDE12345
+   ```
+
+3. Diese Bundle-ID im Entwicklerportal unter
+   [Identifiers](https://developer.apple.com/account/resources/identifiers/list) registrieren: App IDs > App,
+   „Explicit“, keine Capabilities.
+4. In [App Store Connect](https://appstoreconnect.apple.com/apps) eine neue App anlegen: Plattform tvOS, die eigene
+   Bundle-ID und ein noch freier Name. Die SKU ist frei wählbar.
+5. Falls gewünscht, den [Namen für die Begrüßung](#namen-für-die-begrüßung-einstellen) einstellen.
+6. `./Tools/testflight.sh` ausführen.
+7. In App Store Connect unter TestFlight eine interne Gruppe anlegen und die eigene Apple-ID als Tester hinzufügen.
+8. Auf dem Apple TV die App „TestFlight“ öffnen und Lauschbande installieren.
+
+Für eine neue Version genügt Schritt 6. Bundle-ID und Team-ID müssen dabei gleich bleiben.
+
+TestFlight-Builds laufen nach 90 Tagen ab. Danach Schritt 6 wiederholen.
 
 App-Icon und Top-Shelf-Bild neu erzeugen: `./Tools/make-icons.sh`

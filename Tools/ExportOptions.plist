@@ -8,8 +8,6 @@
 	<string>upload</string>
 	<key>signingStyle</key>
 	<string>automatic</string>
-	<key>teamID</key>
-	<string>AZKK78DYXD</string>
 	<key>testFlightInternalTestingOnly</key>
 	<true/>
 </dict>

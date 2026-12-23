@@ -1,4 +1,10 @@
+// Standardwerte. Eigene Werte in Local.xcconfig eintragen (wird von Git ignoriert), nicht hier.
+
 // Wen die App beim Start begrüßt. Leer: "Hallo!"
-// Den eigenen Namen in Local.xcconfig eintragen (wird von Git ignoriert): GREETING_NAME = Name
 GREETING_NAME =
+
+// Beide gehören zur App des Autors. Wer das Projekt selbst hochlädt, braucht eigene.
+PRODUCT_BUNDLE_IDENTIFIER = de.hendrikreh.lauschbande
+DEVELOPMENT_TEAM = AZKK78DYXD
+
 #include? "Local.xcconfig"
