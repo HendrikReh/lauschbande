@@ -37,7 +37,7 @@ den Tanz schon nach fünf Sekunden.
 
 ## Info-Dialog
 
-![Info-Dialog mit Version, Git-Commit, Copyright und technischen Angaben](docs/screenshots/info.png)
+![Info-Dialog mit dem Namen des Kindes, Version, Git-Commit, Copyright und technischen Angaben](docs/screenshots/info.png)
 
 Der runde ⓘ-Knopf neben „Programm“ zeigt Version, Git-Commit, Copyright und technische Angaben, zum Beispiel den
 aktuellen Tonweg und das Apple-TV-Modell. Den Commit trägt Xcode bei jedem Build selbst ein. Gibt es Änderungen, die
