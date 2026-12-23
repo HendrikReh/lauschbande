@@ -49,7 +49,7 @@ struct Costume {
                     kid: 0x21A5C4, kidTrim: 0xFFFFFF, kidShoe: 0xFF6F61,
                     coat: 0xFF7A59, coatDark: 0xD95A3B, cape: 0x21A5C4, capeLine: 0x7ADBEA, collar: 0x21A5C4)
         case .autumn:
-            Costume(robe: 0x8A3F5C, hat: 0xA8502C, band: 0xF2B84B, robeStar: 0xF2B84B, brew: 0xF59A3A, 
+            Costume(robe: 0x8A3F5C, hat: 0xA8502C, band: 0xF2B84B, robeStar: 0xF2B84B, brew: 0xF59A3A,
                     dress: 0xC94F37, petal: 0xF0A13C, wreath: [0xD9532F, 0xF2B23C, 0xB53A3A, 0xF2B23C, 0xD9532F],
                     kid: 0xF6C234, kidTrim: 0xFFE9A8, kidShoe: 0x2F7FB8,
                     coat: 0xB5482F, coatDark: 0x8C3322, cape: 0x4F8A57, capeLine: 0x7DB483, collar: 0xF2B84B)
