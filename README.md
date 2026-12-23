@@ -8,7 +8,11 @@ Einhorn Tamba, Fee Lumi und die nette Hexe Krimela sind eigene Figuren, komplett
 Tamba tanzt zu den Bässen, Krimela und ihr Kessel folgen den Stimmen, Lumi zaubert zu den hohen Tönen.
 Der Regenbogen ist die Musikanzeige. Bei Pause schlafen alle ein.
 
-![Startbildschirm: Hexe, Fee und Einhorn vor dem Regenbogen, daneben die nächsten Sendungen](docs/screenshots/start.png)
+In den Nebenrollen: Eine kleine Hexe zieht mit einer Funkelspur über den Himmel und winkt oder fliegt einen Looping.
+Etwa einmal pro Minute tapst eine kleine Katze vorbei, setzt sich hin und schaut heraus. Im Winter hinterlässt sie
+Pfotenspuren im Schnee. Ist in tvOS „Bewegung reduzieren“ eingeschaltet, fällt der Looping weg.
+
+![Startbildschirm: Hexe, Fee und Einhorn vor dem Regenbogen, dazu die kleine Hexe, die Katze und die nächsten Sendungen](docs/screenshots/start.png)
 
 | Begrüßung | Pause | Programm |
 | --- | --- | --- |
@@ -16,7 +20,7 @@ Der Regenbogen ist die Musikanzeige. Bei Pause schlafen alle ein.
 
 ## Tanzszene statt Bildschirmschoner
 
-![Tanzszene: Ein Mädchen mit braunen Zöpfen tanzt mit Einhorn, Fee und Hexe unter dem Regenbogen](docs/screenshots/tanzszene.png)
+![Tanzszene: Ein Mädchen mit braunen Zöpfen tanzt mit Einhorn, Fee und Hexe unter dem Regenbogen, die kleine Hexe und die Katze sind auch da](docs/screenshots/tanzszene.png)
 
 Läuft Musik und niemand drückt zwei Minuten lang eine Taste, tanzt ein Mädchen mit Tamba, Lumi und Krimela im
 Vollbild. Alle bewegen sich zur Musik und tauschen immer wieder die Plätze, damit sich möglichst nichts einbrennt.

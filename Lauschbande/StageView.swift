@@ -5,6 +5,8 @@ struct StageScene {
     var pose: Pose
     var bands: [Float]
     var date: Date
+    /// Bei „Bewegung reduzieren“ fliegt die Hexe ruhig geradeaus.
+    var calm = false
 
     private struct Sky {
         let top, bottom, far, near: Color
@@ -42,10 +44,7 @@ struct StageScene {
         if pose.awake {
             notes(g, t)
             // Eine zweite Hexe zieht ab und zu ihre Runde, zwei kleine Feen flattern mit.
-            var sky = g
-            sky.translateBy(x: (t * 62).truncatingRemainder(dividingBy: 2500) - 250, y: 262 + sin(t * 0.9) * 26)
-            sky.scaleBy(x: 0.95, y: 0.95)
-            Characters.flyer(sky, pose)
+            witch(g, height: 288, size: 0.86)   // Hut bleibt unter dem Schriftzug
             for (i, x) in [500.0, 965].enumerated() {
                 var c = g
                 let f = Double(i) * 2.4
@@ -63,6 +62,7 @@ struct StageScene {
             if !pose.awake { c.scaleBy(x: 1, y: 1 + sin(t * 1.3 + x) * 0.012) }   // ruhiges Atmen
             draw(c, pose)
         }
+        if pose.awake { cat(g, ground: 824, size: 0.9) }
         if !pose.awake {
             for i in 0..<3 {
                 let f = (t * 0.25 + Double(i) / 3).truncatingRemainder(dividingBy: 1)
@@ -88,9 +88,7 @@ struct StageScene {
         arch.scaleBy(x: 1.3, y: 1.25)
         rainbow(arch, center: .zero)
         hills(g)
-        var witch = g
-        witch.translateBy(x: (t * 62).truncatingRemainder(dividingBy: 2500) - 250, y: 275 + sin(t * 0.9) * 26)
-        Characters.flyer(witch, pose)
+        witch(g, height: 285, size: 1.05)
         notes(g, t, width: 1580)
 
         for dancer in Dance.line(at: t) {
@@ -102,7 +100,51 @@ struct StageScene {
             own.time += Double(dancer.id) * 0.4
             [Characters.krimela, { Characters.lumi($0, $1) }, Characters.child, Characters.tamba][dancer.id](c, own)
         }
+        cat(g, ground: 985, size: 1.25)
         snowfall(g)
+    }
+
+    /// Die kleine Hexe und ihre Funkelspur. Die Spur folgt der Flugbahn und zeichnet so den Looping nach.
+    private func witch(_ g: GraphicsContext, height: Double, size: Double) {
+        let t = pose.time, step = 0.05, count = 48
+        let colors: [UInt32] = [0xFFE27A, 0xFFFFFF, 0xFF9FC4, 0x9FE8FF]
+        for i in 0..<count {
+            let born = ((t / step).rounded(.down) - Double(i)) * step, age = (t - born) / (Double(count) * step)
+            guard born >= 0 else { continue }
+            let past = WitchFlight(at: born, height: height, calm: calm), number = Int(born / step + 0.5)
+            // Im schnellen Looping dichter streuen, sonst reißt die Spur ab.
+            guard past.joy > 0.2 || number.isMultiple(of: 3) else { continue }
+            let a = past.angle * .pi / 180, back = -140 * size, down = 20 * size
+            let x = past.x + cos(a) * back - sin(a) * down + (noise(number, 21) - 0.5) * 34
+            let y = past.y + sin(a) * back + cos(a) * down + (noise(number, 22) - 0.5) * 34 + age * 26
+            g.star(x, y, (4 + noise(number, 23) * 7) * (1 + past.joy * 0.4) * (1 - age * 0.7), Color(hex: colors[number % 4]).opacity((1 - age) * 0.95),
+                   turn: t * 1.5 + Double(number))
+        }
+        let flight = WitchFlight(at: t, height: height, calm: calm)
+        var c = g
+        c.translateBy(x: flight.x, y: flight.y)
+        c.rotate(by: .degrees(flight.angle))
+        c.scaleBy(x: size, y: size)
+        Characters.flyer(c, pose, wave: flight.wave, joy: flight.joy, winks: flight.winks)
+    }
+
+    private func cat(_ g: GraphicsContext, ground: Double, size: Double) {
+        let walk = CatWalk(at: pose.time)
+        if winter {
+            for print in walk.prints {
+                var c = g
+                c.translateBy(x: print.x, y: ground + print.side * 4 * size)
+                c.scaleBy(x: walk.toLeft ? -size : size, y: size * 0.6)
+                let color = Color(hex: sky.night ? 0x7488C0 : 0xA9BCE0).opacity(print.strength * 0.9)
+                c.oval(0, 0, 5.5, 5, color)
+                for i in -1...1 { c.oval(8 - abs(Double(i)) * 2, Double(i) * 6, 2.4, 2.4, color) }
+            }
+        }
+        guard walk.isVisible else { return }
+        var c = g
+        c.translateBy(x: walk.x(at: walk.distance), y: ground)
+        c.scaleBy(x: walk.toLeft ? -size : size, y: size)
+        Characters.cat(c, time: pose.time, distance: walk.distance, sit: walk.sit)
     }
 
     private func backdrop(_ g: GraphicsContext) {
@@ -173,6 +215,42 @@ struct StageScene {
     }
 }
 
+/// Flugbahn der kleinen Hexe: Abwechselnd winkt sie auf einem Flug und fliegt auf dem nächsten einen Looping.
+struct WitchFlight {
+    var x, y, angle: Double
+    var wave = 0.0, joy = 0.0, winks = false
+
+    static let speed = 62.0, width = 2500.0, radius = 88.0
+    /// Die Kunststücke beginnen links von der Mitte, frei von Titel und Programmkarte.
+    static let trick = 13.5, waveSeconds = 5.0, loopSeconds = 3.2
+
+    init(at time: Double, height: Double, calm: Bool = false) {
+        let crossing = Self.width / Self.speed
+        let now = time.truncatingRemainder(dividingBy: crossing), loops = !calm && !Int(time / crossing).isMultiple(of: 2)
+        x = now * Self.speed - 250
+        y = height + sin(time * 0.9) * 26
+        angle = -6 + sin(time * 1.7) * 4
+        if loops {
+            let f = min(1, max(0, (now - Self.trick) / Self.loopSeconds))
+            // Weich in den Kreis hinein und wieder hinaus
+            let turn = f * f * f * (f * (f * 6 - 15) + 10) * 2 * .pi
+            x += sin(turn) * Self.radius
+            y -= (1 - cos(turn)) * Self.radius
+            angle -= turn * 180 / .pi
+            joy = Self.fade(now - Self.trick, Self.loopSeconds + 0.8)
+            y += joy * 34   // Schwung holen, damit sie oben im Bild bleibt
+        } else {
+            wave = Self.fade(now - Self.trick, Self.waveSeconds)
+            winks = (2.2..<2.7).contains(now - Self.trick)
+        }
+    }
+
+    private static func fade(_ time: Double, _ length: Double) -> Double {
+        let f = max(0, min(1, min(time, length - time) / 0.5))
+        return f * f * (3 - 2 * f)
+    }
+}
+
 /// Reihentanz mit vier Plätzen: Alle paar Takte wechseln Nachbarn die Seite und drehen sich dabei.
 enum Dance {
     struct Dancer {
@@ -236,6 +314,6 @@ struct StageView: View {
         }
         let pose = Pose(bass: levels.bass, mid: levels.mid, treble: levels.treble,
                         time: time, awake: player.wantsToPlay)
-        return StageScene(pose: pose, bands: levels.bands, date: date)
+        return StageScene(pose: pose, bands: levels.bands, date: date, calm: reduceMotion)
     }
 }

@@ -360,20 +360,133 @@ enum Characters {
     }
 
     // MARK: Fliegende Hexe, klein am Himmel
-    static func flyer(_ base: GraphicsContext, _ pose: Pose) {
-        let g = base.turned(-6 + sin(pose.time * 1.7) * 4, around: 0, 0)
-        let coat = Color(hex: 0xE0567A), sun = Color(hex: 0xFFC843)
-        g.line([p(-70, 22), p(84, 14)], Color(hex: 0x9A5B34), 8)
-        for i in 0..<5 { g.line([p(-66, 22), p(-118, 4 + Double(i) * 10)], Color(hex: 0xE3B062), 7) }
-        g.shape([p(-8, -40), p(18, -40), p(28, 18), p(-54 - pose.treble * 14, 10)], coat, round: 14)
-        g.line([p(14, -22), p(46, 14)], coat, 13)
-        g.line([p(14, 16), p(28, 42)], Color(hex: 0x33405F), 10)
-        g.curve(p(-8, -62), p(-44, -58), p(-54, -34 + sin(pose.time * 6) * 7), Color(hex: 0xF08A3C), 16)
-        g.oval(8, -62, 27, 26, Color(hex: 0xF6C9A4))
-        g.oval(17, -64, 4, 5, Color(hex: 0x2B2140))
-        g.curve(p(12, -52), p(20, -46), p(26, -54), Color(hex: 0x8C3F4F), 3)
-        g.shape([p(-16, -84), p(30, -84), p(-14, -130)], coat, round: 8)
-        g.oval(7, -82, 40, 8, coat)
-        g.star(-14, -130, 9, sun)
+    /// `wave` 0…1: dreht sich zum Zuschauer und winkt. `joy` 0…1: jubelt, zum Beispiel im Looping.
+    static func flyer(_ g: GraphicsContext, _ pose: Pose, wave: Double = 0, joy: Double = 0, winks: Bool = false) {
+        let t = pose.time
+        let coat = Color(hex: 0xE0567A), dark = Color(hex: 0xB93A62), cape = Color(hex: 0x6A3FB5), sun = Color(hex: 0xFFC843)
+        let skin = Color(hex: 0xF6C9A4), hair = Color(hex: 0xF08A3C), cream = Color(hex: 0xFFF3DC), boot = Color(hex: 0x3B2C5E)
+        let wood = Color(hex: 0x8A5230), straw = Color(hex: 0xE3B062)
+        func flutter(_ delay: Double, _ size: Double) -> Double { sin(t * 7 - delay) * size + sin(t * 3.1 - delay) * size * 0.5 }
+
+        // Umhang weht nach hinten
+        var cloth = Path()
+        cloth.move(to: p(8, -48))
+        cloth.addCurve(to: p(-104, -34 + flutter(2, 9)), control1: p(-30, -62 + flutter(0.6, 4)), control2: p(-66, -26 + flutter(1.3, 8)))
+        cloth.addQuadCurve(to: p(-92, 6 + flutter(2.2, 9)), control: p(-92, -14 + flutter(2, 7)))
+        cloth.addCurve(to: p(-14, 8), control1: p(-66, 16 + flutter(1.4, 7)), control2: p(-38, -4 + flutter(0.7, 4)))
+        cloth.closeSubpath()
+        g.fill(cloth, with: .color(cape))
+        g.curve(p(-14, -34), p(-52, -26 + flutter(1.1, 7)), p(-88, -18 + flutter(2, 8)), Color(hex: 0x8A62D6), 4)
+
+        // Beine mit Ringelstrümpfen, das hintere zuerst
+        let kick = sin(t * 2.6) * 4 + joy * 10
+        for (hip, knee, foot) in [(p(12, 10), p(44, 20), p(48 + kick, 50)), (p(0, 12), p(28, 26), p(24 - kick, 57))] {
+            var leg = Path()
+            leg.addLines([hip, knee, foot])
+            g.stroke(leg, with: .color(cream), style: StrokeStyle(lineWidth: 12, lineCap: .round, lineJoin: .round))
+            g.stroke(leg, with: .color(coat), style: StrokeStyle(lineWidth: 12, lineJoin: .round, dash: [6, 7]))
+            g.line([p(foot.x - 2, foot.y + 2), p(foot.x + 11, foot.y + 5)], boot, 14)
+            g.curve(p(foot.x + 10, foot.y + 5), p(foot.x + 22, foot.y + 6), p(foot.x + 20, foot.y - 5), boot, 6)
+        }
+
+        // Besen: Reisig, Bindung, Stiel
+        var brush = Path()
+        brush.move(to: p(-62, 14))
+        brush.addQuadCurve(to: p(-142, -6 + flutter(1.5, 3)), control: p(-96, -8))
+        for i in 0..<5 {
+            let y = -6 + Double(i) * 12
+            brush.addLine(to: p(-128, y + 5))
+            brush.addLine(to: p(-144 + abs(Double(i) - 1.5) * 4, y + 12 + flutter(1.5 + Double(i) * 0.4, 3)))
+        }
+        brush.addQuadCurve(to: p(-62, 32), control: p(-92, 52))
+        brush.closeSubpath()
+        g.fill(brush, with: .color(straw))
+        for i in 0..<4 {
+            let y = Double(i) * 11
+            g.curve(p(-70, 18 + y * 0.3), p(-96, 8 + y * 0.9), p(-124, 2 + y * 1.1), Color(hex: 0xB98238), 3)
+        }
+        g.curve(p(-64, 23), p(20, 30), p(104, 8), wood, 10)
+        g.curve(p(-58, 20), p(20, 27), p(98, 7), Color(hex: 0xB97A4C), 3)
+        for x in [-66.0, -76] { g.line([p(x, 13), p(x, 33)], dark, 5) }
+
+        // Zopf weht hinterher
+        for i in 0..<5 {
+            let f = Double(i)
+            g.oval(-20 - f * 15, -66 + f * 5 + flutter(f * 0.6, 1 + f * 2), 13 - f * 1.3, 11 - f, hair)
+        }
+        let end = p(-92, -44 + flutter(3, 10))
+        g.oval(end.x, end.y, 6, 6, sun)
+        g.shape([end, p(end.x - 16, end.y - 7), p(end.x - 16, end.y + 9)], hair, round: 5)
+
+        // Kleid, hinterer Arm hält den Stiel
+        g.line([p(20, -34), p(40, -12), p(66, 14)], dark, 13)
+        g.oval(68, 15, 8, 8, skin)
+        g.shape([p(-8, -44), p(20, -44), p(34, 14), p(-36, 14)], coat, round: 14)
+        g.curve(p(-40, 17), p(-2, 25), p(38, 17), cream, 5)
+        for y in [-26.0, -10] { g.oval(10, y, 3.5, 3.5, sun) }
+        g.line([p(-8, -47), p(20, -47)], cape, 9)
+        g.star(8, -46, 7, sun)
+
+        // Kopf: schaut nach vorn, beim Winken zum Zuschauer
+        var h = g
+        h.translateBy(x: 8, y: -52)
+        h.rotate(by: .degrees(sin(t * 2.1) * 2 - wave * 7 - joy * 6))
+        h.translateBy(x: -8, y: 52)
+        let look = 10 * (1 - wave)
+        h.oval(6, -80, 38, 35, hair)
+        h.oval(10, -78, 34, 31, skin)
+        for (x, y) in [(-19.0, -92.0), (-2, -101), (16, -103), (32, -97)] { h.oval(x, y, 12, 10, hair) }
+        let blink = t.truncatingRemainder(dividingBy: 3.7) < 0.13
+        for side in [-1.0, 1.0] {
+            let x = 8 + look + side * 14 - (side > 0 ? look * 0.25 : 0), y = -78.0
+            if blink || joy > 0.6 || (side > 0 && winks) {
+                h.curve(p(x - 7, y + 1), p(x, y - 8), p(x + 7, y + 1), Color(hex: 0x2B2140), 3.5)
+            } else {
+                h.oval(x, y, 9, 10, .white)
+                h.oval(x + look * 0.2, y + 0.5, 6.4, 7.4, Color(hex: 0x3C8D5E))
+                h.oval(x + look * 0.2, y + 0.5, 4, 4.8, Color(hex: 0x1D1730))
+                h.oval(x + look * 0.2 + 2, y - 2, 1.9, 1.9, .white)
+            }
+            h.oval(8 + look * 0.8 + side * 22, -66, 6.5, 4.5, Color(hex: 0xFF7F9F, opacity: 0.6))
+        }
+        h.oval(8 + look * 1.3, -70, 3.5, 2.6, Color(hex: 0xE39F7C))
+        let open = max(wave, joy)
+        var mouth = Path()
+        mouth.move(to: p(-1 + look, -63))
+        mouth.addQuadCurve(to: p(17 + look, -63), control: p(8 + look, -54 + open * 9))
+        mouth.addQuadCurve(to: p(-1 + look, -63), control: p(8 + look, -60))
+        h.fill(mouth, with: .color(Color(hex: 0x7A2540)))
+        h.stroke(mouth, with: .color(Color(hex: 0x8C3F4F)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+
+        // Hut mit Knick, die Spitze wippt im Wind
+        let tip = p(-34 + flutter(1.2, 3), -152 + flutter(0.6, 5))
+        var hat = Path()
+        hat.move(to: p(-22, -106))
+        hat.addQuadCurve(to: p(-6, -146), control: p(-18, -130))
+        hat.addQuadCurve(to: tip, control: p(-14, -158))
+        hat.addQuadCurve(to: p(16, -138), control: p(-2, -168))
+        hat.addQuadCurve(to: p(38, -106), control: p(30, -124))
+        hat.closeSubpath()
+        h.fill(hat, with: .color(coat))
+        h.stroke(hat, with: .color(coat), style: StrokeStyle(lineWidth: 5, lineJoin: .round))
+        h.shape([p(-22, -110), p(36, -110), p(32, -120), p(-19, -120)], cape, round: 4)
+        h.star(12, -115, 8, sun)
+        h.turned(-4, around: 8, -105).oval(0, 0, 53, 9, coat)
+        h.turned(-4, around: 8, -103).oval(0, 0, 47, 4, dark)
+        h.star(tip.x, tip.y, 9, sun, turn: sin(t * 3) * 0.4)
+
+        // Vorderer Arm: hält den Stiel oder winkt
+        func mix(_ a: CGPoint, _ b: CGPoint, _ f: Double) -> CGPoint { p(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f) }
+        let up = max(wave, joy), swing = sin(t * 9) * 13 * wave
+        let elbow = mix(p(30, -8), p(50, -34), up), hand = mix(p(48, 18), p(66 + swing, -74), up)
+        g.line([p(8, -34), elbow, mix(elbow, hand, 0.82)], coat, 14)
+        g.oval(mix(elbow, hand, 0.8).x, mix(elbow, hand, 0.8).y, 8, 8, cream)
+        if up > 0.3 {
+            for i in 0..<4 {
+                let a = (-90 + (Double(i) - 1.2) * 24 + swing * 1.4) * .pi / 180
+                g.line([hand, p(hand.x + cos(a) * 14, hand.y + sin(a) * 14)], skin, 5.5)
+            }
+        }
+        g.oval(hand.x, hand.y, 9, 9, skin)
     }
 }
