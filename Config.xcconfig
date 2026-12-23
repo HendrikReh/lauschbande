@@ -1,0 +1,4 @@
+// Wen die App beim Start begrüßt. Leer: "Hallo!"
+// Den eigenen Namen in Local.xcconfig eintragen (wird von Git ignoriert): GREETING_NAME = Name
+GREETING_NAME =
+#include? "Local.xcconfig"

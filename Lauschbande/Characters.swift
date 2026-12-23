@@ -1,0 +1,307 @@
+import SwiftUI
+
+/// Die Lauschbande: eigene Figuren, komplett im Code gezeichnet.
+/// Nullpunkt ist jeweils die Standfläche in der Mitte, y zeigt nach unten, Höhe ca. 420 Punkte.
+struct Pose {
+    var bass = 0.0
+    var mid = 0.0
+    var treble = 0.0
+    var time = 0.0
+    var awake = true
+}
+
+extension Color {
+    init(hex: UInt32, opacity: Double = 1) {
+        self.init(.sRGB, red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255,
+                  blue: Double(hex & 255) / 255, opacity: opacity)
+    }
+}
+
+extension GraphicsContext {
+    func oval(_ x: Double, _ y: Double, _ rx: Double, _ ry: Double, _ color: Color) {
+        fill(Path(ellipseIn: CGRect(x: x - rx, y: y - ry, width: rx * 2, height: ry * 2)), with: .color(color))
+    }
+
+    func line(_ points: [CGPoint], _ color: Color, _ width: Double) {
+        var p = Path()
+        p.addLines(points)
+        stroke(p, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+    }
+
+    func curve(_ a: CGPoint, _ control: CGPoint, _ b: CGPoint, _ color: Color, _ width: Double) {
+        var p = Path()
+        p.move(to: a)
+        p.addQuadCurve(to: b, control: control)
+        stroke(p, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round))
+    }
+
+    /// Kopie des Kontexts, um einen Punkt gedreht.
+    func turned(_ degrees: Double, around x: Double, _ y: Double) -> GraphicsContext {
+        var c = self
+        c.translateBy(x: x, y: y)
+        c.rotate(by: .degrees(degrees))
+        return c
+    }
+
+    func eye(_ x: Double, _ y: Double, _ r: Double, _ pose: Pose, iris: Color) {
+        let blink = pose.time.truncatingRemainder(dividingBy: 4.3) < 0.13
+        guard pose.awake, !blink else {
+            curve(CGPoint(x: x - r * 0.75, y: y), CGPoint(x: x, y: y + r * 0.8), CGPoint(x: x + r * 0.75, y: y),
+                  Color(hex: 0x2B2140), 6)
+            return
+        }
+        let look = sin(pose.time * 0.7) * r * 0.16
+        oval(x, y, r, r, .white)
+        oval(x + look, y, r * 0.68, r * 0.68, iris)
+        oval(x + look, y, r * 0.42, r * 0.42, Color(hex: 0x1D1730))
+        oval(x + look + r * 0.2, y - r * 0.24, r * 0.17, r * 0.17, .white)
+    }
+
+    func smile(_ x: Double, _ y: Double, _ w: Double, open: Double, _ color: Color) {
+        var p = Path()
+        p.move(to: CGPoint(x: x - w, y: y))
+        p.addQuadCurve(to: CGPoint(x: x + w, y: y), control: CGPoint(x: x, y: y + w * 0.9 + open * 40))
+        if open > 0.12 {
+            p.addQuadCurve(to: CGPoint(x: x - w, y: y), control: CGPoint(x: x, y: y + w * 0.35))
+            fill(p, with: .color(Color(hex: 0x7A2540)))
+        }
+        stroke(p, with: .color(color), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+    }
+}
+
+extension GraphicsContext {
+    func shape(_ points: [CGPoint], _ color: Color, round: Double = 8) {
+        var p = Path()
+        p.addLines(points)
+        p.closeSubpath()
+        fill(p, with: .color(color))
+        stroke(p, with: .color(color), style: StrokeStyle(lineWidth: round, lineJoin: .round))
+    }
+
+    func star(_ x: Double, _ y: Double, _ r: Double, _ color: Color, turn: Double = 0) {
+        shape((0..<10).map { i in
+            let a = Double(i) * .pi / 5 - .pi / 2 + turn, d = i.isMultiple(of: 2) ? r : r * 0.48
+            return CGPoint(x: x + cos(a) * d, y: y + sin(a) * d)
+        }, color, round: r * 0.2)
+    }
+
+    func cheeks(_ dx: Double, _ y: Double) {
+        for side in [-1.0, 1.0] { oval(side * dx, y, 19, 12, Color(hex: 0xFF7F9F, opacity: 0.55)) }
+    }
+}
+
+enum Characters {
+    private static func p(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x, y: y) }
+
+    // MARK: Tamba, das Einhorn (tanzt zu den Bässen)
+    static func tamba(_ base: GraphicsContext, _ pose: Pose) {
+        var g = base
+        let hop = pose.bass * 24
+        g.oval(0, 0, 118 - hop, 14, .black.opacity(0.22))
+        g.translateBy(x: 0, y: -hop)
+        let coat = Color(hex: 0xFFF4EC), shade = Color(hex: 0xF3D9E4), gold = Color(hex: 0xFFC843)
+        let mane = [0xFF7DA8, 0xFFB65C, 0x6FD6C2, 0x7FA8FF, 0xB48CFF].map { Color(hex: UInt32($0)) }
+        let sway = sin(pose.time * 2.4) * (pose.awake ? 5 + pose.mid * 14 : 3)
+
+        // Schweif
+        for (i, color) in mane.enumerated() {
+            let o = Double(i) * 13
+            g.curve(p(66, -58 - o * 0.4), p(158 + sway, -150 + o), p(152 + sway * 1.6 - o * 0.4, -18 - o * 0.7), color, 17)
+        }
+        // Mähne hinter dem Kopf
+        for side in [-1.0, 1.0] {
+            for i in 0..<5 {
+                let f = Double(i)
+                g.oval(side * (76 + 14 * sin(f * 0.9)) + sway * f * 0.35, -336 + f * 39, 38 - f * 2, 34, mane[(i + (side > 0 ? 2 : 0)) % 5])
+            }
+        }
+        // Körper und Hufe
+        g.oval(0, -100, 82, 94, coat)
+        g.oval(0, -84, 50, 62, shade.opacity(0.55))
+        for side in [-1.0, 1.0] {
+            g.oval(side * 46, -30, 36, 30, coat)
+            g.oval(side * 48, -11, 34, 15, gold)
+            let lift = pose.awake ? max(0, sin(pose.time * 8) * side) * (14 + pose.bass * 52) : 0
+            let hoof = p(side * 104, -130 - lift)
+            g.line([p(side * 58, -146), hoof], coat, 36)
+            g.oval(hoof.x + side * 6, hoof.y, 21, 22, gold)
+        }
+        // Ohren, Kopf, Horn
+        for side in [-1.0, 1.0] {
+            g.shape([p(side * 46, -338), p(side * 86, -392), p(side * 88, -318)], coat, round: 14)
+            g.shape([p(side * 62, -340), p(side * 80, -370), p(side * 80, -330)], Color(hex: 0xFFB3C8), round: 6)
+        }
+        g.oval(0, -278, 98, 84, coat)
+        g.shape([p(-19, -346), p(19, -346), p(0, -428)], gold, round: 8)
+        for i in 0..<3 {
+            let f = Double(i), w = 17 - f * 5
+            g.line([p(-w, -354 - f * 22), p(w, -364 - f * 22)], Color(hex: 0xFFF0B8), 5)
+        }
+        if pose.awake {
+            g.oval(0, -400, 30 + pose.bass * 26, 40 + pose.bass * 26, gold.opacity(0.12 + pose.bass * 0.2))
+        }
+        for i in 0..<4 {
+            g.oval(-39 + Double(i) * 26 + sway * 0.3, -346 + abs(Double(i) - 1.5) * 6, 21, 22, mane[(i + 1) % 5])
+        }
+        g.oval(0, -226, 54, 47, Color(hex: 0xF6E4EE))
+        for side in [-1.0, 1.0] { g.turned(side * 28, around: side * 27, -226).oval(0, 0, 4, 6, Color(hex: 0xB98AA6)) }
+        g.eye(-46, -286, 25, pose, iris: Color(hex: 0x7B5BD6))
+        g.eye(46, -286, 25, pose, iris: Color(hex: 0x7B5BD6))
+        g.cheeks(80, -252)
+        g.smile(0, -210, 18, open: pose.awake ? pose.bass * 0.8 : 0, Color(hex: 0x8C3F66))
+    }
+
+    // MARK: Lumi, die Fee (flattert und zaubert zu den hohen Tönen)
+    static func lumi(_ base: GraphicsContext, _ pose: Pose, shadow: Bool = true) {
+        var g = base
+        let float = pose.awake ? 34 + sin(pose.time * 2.1) * 12 + pose.treble * 22 : 6
+        if shadow { g.oval(0, 0, 84 - float * 0.4, 11, .black.opacity(0.2)) }
+        g.translateBy(x: 0, y: -float)
+        let skin = Color(hex: 0xF6C9A4), hair = Color(hex: 0x2F9E9A), dress = Color(hex: 0xFF8A5C)
+
+        // Flügel
+        let flap = pose.awake ? sin(pose.time * 13) * (6 + pose.treble * 16) : -14
+        for side in [-1.0, 1.0] {
+            let up = g.turned(side * (52 + flap), around: side * 18, -190)
+            up.oval(0, -84, 46, 88, Color(hex: 0xBFF3FF, opacity: 0.8))
+            up.oval(0, -94, 25, 58, Color(hex: 0xF4D9FF, opacity: 0.9))
+            let low = g.turned(side * (118 + flap * 0.6), around: side * 16, -160)
+            low.oval(0, -56, 32, 60, Color(hex: 0xD9C7FF, opacity: 0.85))
+        }
+        // Beine und Schuhe
+        for side in [-1.0, 1.0] {
+            let kick = pose.awake ? sin(pose.time * 3 + side) * 5 : 0
+            g.line([p(side * 20, -76), p(side * 22 + kick, -20)], skin, 18)
+            g.oval(side * 25 + kick, -12, 20, 12, Color(hex: 0x7A4BB5))
+        }
+        // Blütenkleid
+        for i in 0..<5 {
+            g.turned(Double(i - 2) * 21, around: 0, -186).oval(0, 78, 25, 50, i.isMultiple(of: 2) ? dress : Color(hex: 0xFFB26B))
+        }
+        g.oval(0, -168, 44, 46, dress)
+        // Linker Arm winkt, rechter hält den Zauberstab
+        let wave = pose.awake ? pose.mid * 40 : 0
+        g.line([p(-34, -188), p(-86, -166 - wave)], skin, 20)
+        let lift = pose.awake ? 26 + pose.treble * 40 : -34
+        let hand = p(116, -176 - lift * 0.7)
+        g.line([p(34, -188), hand], skin, 20)
+        let tip = p(hand.x + 38, hand.y - 58)
+        g.line([hand, tip], Color(hex: 0x7A4BB5), 8)
+        let glow = pose.awake ? pose.treble : 0
+        g.oval(tip.x, tip.y, 30 + glow * 34, 30 + glow * 34, Color(hex: 0xFFE27A, opacity: 0.18 + glow * 0.25))
+        g.star(tip.x, tip.y, 25 + glow * 9, Color(hex: 0xFFE27A), turn: sin(pose.time * 2) * 0.3)
+        if pose.awake {
+            for i in 0..<6 {
+                let f = (pose.time * 0.6 + Double(i) / 6).truncatingRemainder(dividingBy: 1)
+                let a = Double(i) * 1.05 + pose.time * 0.4
+                g.star(tip.x + cos(a) * (34 + f * 62), tip.y + sin(a) * (34 + f * 62), 9 * (1 - f) + 2,
+                       .white.opacity((1 - f) * (0.3 + glow * 0.7)))
+            }
+        }
+        // Haare, Kopf, Blütenkranz
+        for side in [-1.0, 1.0] {
+            g.oval(side * 74, -262, 34, 46, hair)
+            g.oval(side * 86, -222, 24, 26, hair)
+        }
+        g.oval(0, -296, 98, 88, hair)
+        for side in [-1.0, 1.0] { g.shape([p(side * 74, -272), p(side * 116, -298), p(side * 78, -248)], skin, round: 10) }
+        g.oval(0, -274, 82, 76, skin)
+        g.oval(-36, -336, 50, 27, hair)
+        g.oval(38, -338, 48, 25, hair)
+        for i in 0..<5 {
+            let x = -72 + Double(i) * 36, y = -346 - (1 - pow((Double(i) - 2) / 2, 2)) * 24
+            let petals = [0xFFF3F7, 0xFF7DA8, 0xFFD45C, 0xFF7DA8, 0xFFF3F7][i]
+            for k in 0..<5 {
+                let a = Double(k) * 2 * .pi / 5
+                g.oval(x + cos(a) * 9, y + sin(a) * 9, 9, 9, Color(hex: UInt32(petals)))
+            }
+            g.oval(x, y, 6, 6, Color(hex: 0xE8783C))
+        }
+        g.eye(-34, -278, 23, pose, iris: Color(hex: 0x3C8D5E))
+        g.eye(34, -278, 23, pose, iris: Color(hex: 0x3C8D5E))
+        g.oval(0, -256, 7, 5, Color(hex: 0xE39F7C))
+        g.cheeks(58, -248)
+        g.smile(0, -238, 20, open: pose.awake ? pose.treble * 0.8 : 0, Color(hex: 0x8C3F4F))
+    }
+
+    // MARK: Krimela, die nette Hexe (singt, und ihr Kessel blubbert zu den Stimmen)
+    static func krimela(_ base: GraphicsContext, _ pose: Pose) {
+        let g = base
+        let skin = Color(hex: 0xA8694A), hair = Color(hex: 0x3A2030), robe = Color(hex: 0x5C3FA8), sun = Color(hex: 0xFFC843)
+        g.oval(0, 0, 132, 14, .black.opacity(0.22))
+        let sway = pose.awake ? sin(pose.time * 2.2 + 1) * (2 + pose.mid * 5) : 0
+        var b = g
+        b.rotate(by: .degrees(sway))
+
+        // Umhang
+        b.shape([p(-42, -206), p(42, -206), p(104, -18), p(-104, -18)], robe, round: 26)
+        for (x, y) in [(-78.0, -44.0), (80, -60), (-56, -118), (58, -128)] { b.star(x, y, 10, sun) }
+        // Locken
+        for side in [-1.0, 1.0] {
+            for i in 0..<4 {
+                let f = Double(i)
+                b.oval(side * (74 + 10 * sin(f * 1.4)), -308 + f * 34, 33, 30, hair)
+            }
+        }
+        b.oval(0, -266, 84, 78, skin)
+        for x in [-46.0, -16, 16, 46] { b.oval(x, -324, 25, 22, hair) }
+        // Hut mit Knick, die Spitze wippt
+        let nod = sin(pose.time * 3) * (3 + pose.mid * 12)
+        b.shape([p(-66, -342), p(66, -342), p(36, -396), p(58 + nod, -428), p(4, -424)], robe, round: 14)
+        b.star(64 + nod, -424, 15, sun, turn: nod * 0.03)
+        b.shape([p(-66, -340), p(66, -340), p(58, -358), p(-56, -358)], Color(hex: 0xFF7DA8), round: 6)
+        b.oval(0, -334, 118, 19, robe)
+        // Gesicht mit runder Brille
+        b.eye(-36, -272, 23, pose, iris: Color(hex: 0xC9822B))
+        b.eye(36, -272, 23, pose, iris: Color(hex: 0xC9822B))
+        for x in [-36.0, 36] {
+            b.stroke(Path(ellipseIn: CGRect(x: x - 31, y: -303, width: 62, height: 62)), with: .color(sun), lineWidth: 6)
+        }
+        b.curve(p(-6, -274), p(0, -280), p(6, -274), sun, 6)
+        b.oval(0, -244, 11, 9, Color(hex: 0x8D5238))
+        b.cheeks(62, -238)
+        b.smile(0, -226, 23, open: pose.awake ? pose.mid : 0, Color(hex: 0x5A2030))
+
+        // Zauberkessel mit bunten Blasen
+        let iron = Color(hex: 0x33405F)
+        if pose.awake {
+            for i in 0..<8 {
+                let f = (pose.time * (0.35 + Double(i % 3) * 0.08) + Double(i) / 8).truncatingRemainder(dividingBy: 1)
+                let r = (7 + Double(i % 3) * 4) * (0.6 + pose.mid * 0.9)
+                let side = i.isMultiple(of: 2) ? -1.0 : 1.0
+                g.oval(side * (52 + f * 46) + sin(pose.time * 2 + Double(i)) * 8, -112 - f * 120, r, r,
+                       Color(hex: [0xFF8FC0, 0x7FE3D0, 0xFFD96B][i % 3], opacity: (1 - f) * 0.9))
+            }
+        }
+        for side in [-1.0, 1.0] { g.oval(side * 48, -8, 13, 11, iron) }
+        g.oval(0, -58, 88, 54, iron)
+        g.oval(-44, -62, 12, 24, .white.opacity(0.13))
+        g.oval(0, -100, 92, 21, Color(hex: 0x4A5A80))
+        g.oval(0, -102, 78, 14, Color(hex: 0xFF8FC0))
+        // Rühren mit beiden Händen
+        let stir = pose.awake ? sin(pose.time * 3.2) * (12 + pose.mid * 26) : 0
+        g.line([p(stir * 0.4, -170), p(stir, -104)], Color(hex: 0xD9A05B), 11)
+        for side in [-1.0, 1.0] {
+            g.line([p(side * 62, -184), p(side * 48 + stir * 0.3, -148), p(stir * 0.5 + side * 9, -160)], robe, 26)
+            g.oval(stir * 0.5 + side * 8, -160, 14, 14, skin)
+        }
+    }
+
+    // MARK: Fliegende Hexe, klein am Himmel
+    static func flyer(_ base: GraphicsContext, _ pose: Pose) {
+        let g = base.turned(-6 + sin(pose.time * 1.7) * 4, around: 0, 0)
+        let coat = Color(hex: 0xE0567A), sun = Color(hex: 0xFFC843)
+        g.line([p(-70, 22), p(84, 14)], Color(hex: 0x9A5B34), 8)
+        for i in 0..<5 { g.line([p(-66, 22), p(-118, 4 + Double(i) * 10)], Color(hex: 0xE3B062), 7) }
+        g.shape([p(-8, -40), p(18, -40), p(28, 18), p(-54 - pose.treble * 14, 10)], coat, round: 14)
+        g.line([p(14, -22), p(46, 14)], coat, 13)
+        g.line([p(14, 16), p(28, 42)], Color(hex: 0x33405F), 10)
+        g.curve(p(-8, -62), p(-44, -58), p(-54, -34 + sin(pose.time * 6) * 7), Color(hex: 0xF08A3C), 16)
+        g.oval(8, -62, 27, 26, Color(hex: 0xF6C9A4))
+        g.oval(17, -64, 4, 5, Color(hex: 0x2B2140))
+        g.curve(p(12, -52), p(20, -46), p(26, -54), Color(hex: 0x8C3F4F), 3)
+        g.shape([p(-16, -84), p(30, -84), p(-14, -130)], coat, round: 8)
+        g.oval(7, -82, 40, 8, coat)
+        g.star(-14, -130, 9, sun)
+    }
+}
