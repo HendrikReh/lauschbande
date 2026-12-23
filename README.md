@@ -6,14 +6,21 @@ Einhorn Tamba, Fee Lumi und die nette Hexe Krimela sind eigene Figuren, komplett
 Tamba tanzt zu den Bässen, Krimela und ihr Kessel folgen den Stimmen, Lumi zaubert zu den hohen Tönen.
 Der Regenbogen ist die Musikanzeige. Bei Pause schlafen alle ein.
 
-## Begrüßung
+## Namen für die Begrüßung einstellen
 
-Beim Start sagt die App „Hallo!“. Für eine persönliche Begrüßung im Projektordner die Datei `Local.xcconfig`
-anlegen. Sie bleibt lokal und wird von Git ignoriert:
+Beim Start begrüßt die App das Kind mit Namen, zum Beispiel „Hallo, Mia!“. Der Name steht absichtlich nicht im
+Repository, sondern in der Datei `Local.xcconfig`, die Git ignoriert. Ohne diese Datei sagt die App nur „Hallo!“.
 
-```
-GREETING_NAME = Name
-```
+1. Im Projektordner `Local.xcconfig` anlegen oder ändern:
+
+   ```bash
+   echo 'GREETING_NAME = Mia' > Local.xcconfig
+   ```
+
+2. Die App neu bauen oder mit `./Tools/testflight.sh` neu hochladen. Der Name wird beim Bauen fest eingetragen.
+
+Nach einem neuen Klon muss die Datei wieder angelegt werden. `Config.xcconfig` enthält nur den leeren Standardwert
+und sollte nicht geändert werden, sonst landet der Name in Git.
 
 ## Datenquellen
 
@@ -31,10 +38,11 @@ läuft der Ton weiter und die Vorschau nutzt den Wochenplan.
 
 1. In Xcode unter Settings > Accounts mit der Apple-ID des Entwicklerkontos anmelden.
 2. In App Store Connect eine App anlegen: Plattform tvOS, Bundle-ID `de.hendrikreh.lauschbande`.
-3. `./Tools/testflight.sh` ausführen.
-4. In App Store Connect unter TestFlight eine interne Gruppe mit der eigenen Apple-ID anlegen.
-5. Auf dem Apple TV die App „TestFlight“ öffnen und Lauschbande installieren.
+3. Falls gewünscht, den [Namen für die Begrüßung](#namen-für-die-begrüßung-einstellen) einstellen.
+4. `./Tools/testflight.sh` ausführen.
+5. In App Store Connect unter TestFlight eine interne Gruppe mit der eigenen Apple-ID anlegen.
+6. Auf dem Apple TV die App „TestFlight“ öffnen und Lauschbande installieren.
 
-TestFlight-Builds laufen nach 90 Tagen ab. Danach Schritt 3 wiederholen.
+TestFlight-Builds laufen nach 90 Tagen ab. Danach Schritt 4 wiederholen.
 
 App-Icon und Top-Shelf-Bild neu erzeugen: `./Tools/make-icons.sh`
