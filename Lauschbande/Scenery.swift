@@ -55,13 +55,16 @@ extension StageScene {
                 g.oval(noise(i, 1) * 1920, noise(i, 2) * 520, r, r, .white.opacity(max(0.1, twinkle) * (darkness - 1)))
             }
         }
-        // Die Sonne sinkt und verblasst, dann erscheint der Mond.
-        let spot = dances ? p(1700, 170) : p(1235, 150)
-        var disc = g
-        disc.opacity = min(1, max(0, (1.5 - darkness) / 0.5))
-        if darkness < 1.5 { sun(disc, p(spot.x, spot.y + darkness * 36), theme == .summer ? 74 : 58) }
-        disc.opacity = min(1, max(0, (darkness - 1.4) / 0.5))
-        if darkness > 1.4 { moon(disc, spot, theme == .halloween ? 92 : 58) }
+        // Die Sonne sinkt und wird golden. Der Mond schiebt sich über sie und steigt wieder auf. So bleibt die Scheibe
+        // immer deckend und der dunkle Himmel scheint nicht hindurch.
+        let place = dances ? p(1700, 170) : p(1235, 150), spot = p(place.x, place.y + min(darkness, 2 - darkness) * 36)
+        let moonlight = min(1, max(0, (darkness - 1.25) / 0.35))
+        if moonlight < 1 { sun(g, spot, theme == .summer ? 74 : 58, rays: 1 - moonlight) }
+        if moonlight > 0 {
+            var disc = g
+            disc.opacity = moonlight
+            moon(disc, spot, theme == .halloween ? 92 : theme == .summer ? blend(74, 74, 58) : 58)
+        }
 
         switch theme {
         case .winter, .christmas: break
@@ -81,13 +84,16 @@ extension StageScene {
         }
     }
 
-    private func sun(_ g: GraphicsContext, _ at: CGPoint, _ r: Double) {
-        let warm: Color = blend(0xFFE27A, 0xFFB35C, 0xFF9A5C)
-        g.oval(at.x, at.y, r * 1.75, r * 1.75, warm.opacity(0.16))
-        g.oval(at.x, at.y, r * 1.35, r * 1.35, warm.opacity(0.24))
-        for i in 0..<12 {
-            let a = Double(i) * .pi / 6 + pose.time * 0.06
-            g.line([p(at.x + cos(a) * r * 1.2, at.y + sin(a) * r * 1.2), p(at.x + cos(a) * r * 1.5, at.y + sin(a) * r * 1.5)], warm, r * 0.13)
+    private func sun(_ g: GraphicsContext, _ at: CGPoint, _ r: Double, rays: Double) {
+        let warm: Color = blend(0xFFE27A, 0xFFB83D, 0xFFA53A)
+        g.oval(at.x, at.y, r * 2.3, r * 2.3, warm.opacity(blend(0, 0.13, 0.13) * rays))   // weicher Schein am Abend
+        g.oval(at.x, at.y, r * 1.75, r * 1.75, warm.opacity(0.16 * rays))
+        g.oval(at.x, at.y, r * 1.35, r * 1.35, warm.opacity(0.24 * rays))
+        if rays > 0.05 {
+            for i in 0..<12 {
+                let a = Double(i) * .pi / 6 + pose.time * 0.06, end = 1.2 + 0.3 * rays
+                g.line([p(at.x + cos(a) * r * 1.2, at.y + sin(a) * r * 1.2), p(at.x + cos(a) * r * end, at.y + sin(a) * r * end)], warm, r * 0.13 * rays)
+            }
         }
         g.oval(at.x, at.y, r, r, warm)
     }
