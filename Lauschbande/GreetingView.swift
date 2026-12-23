@@ -1,11 +1,16 @@
 import SwiftUI
 
 enum Greeting {
-    /// Der Name kommt aus Local.xcconfig, damit er nicht im Repository steht.
-    static let text: String = {
-        let name = Bundle.main.object(forInfoDictionaryKey: "GreetingName") as? String ?? ""
+    /// Unter diesem Schlüssel legt der Info-Dialog den Namen ab, nur auf diesem Apple TV.
+    static let nameKey = "ChildName"
+
+    static var text: String {
+        let name = cleaned(UserDefaults.standard.string(forKey: nameKey) ?? "")
         return name.isEmpty ? "Hallo!" : "Hallo, \(name)!"
-    }()
+    }
+
+    static func cleaned(_ name: String) -> String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     static let seconds = 6.0
 }
 
@@ -14,11 +19,13 @@ struct GreetingView: View {
     private let rainbow = [0xFF7088, 0xFFB057, 0xFFE05C, 0x5FE0A0, 0x5CCBF7, 0xB99BFF].map { Color(hex: UInt32($0)) }
 
     var body: some View {
+        let text = Greeting.text
         VStack(spacing: 6) {
-            Text(Greeting.text)
-                .font(.system(size: 104, weight: .heavy, design: .rounded))
+            Text(text)
+                // Lange Namen kleiner, damit zwei Zeilen die Figuren nicht verdecken.
+                .font(.system(size: text.count > 20 ? 72 : 104, weight: .heavy, design: .rounded))
                 .foregroundStyle(LinearGradient(colors: rainbow, startPoint: .leading, endPoint: .trailing))
-                .lineLimit(1).minimumScaleFactor(0.5)
+                .lineLimit(2).minimumScaleFactor(0.5).multilineTextAlignment(.center)
             Text("Schön, dass du da bist.")
                 .font(.system(size: 38, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)

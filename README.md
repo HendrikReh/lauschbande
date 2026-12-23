@@ -42,22 +42,19 @@ den Tanz schon nach fünf Sekunden.
 Der runde ⓘ-Knopf neben „Programm“ zeigt Version, Git-Commit, Copyright und technische Angaben, zum Beispiel den
 aktuellen Tonweg und das Apple-TV-Modell. Den Commit trägt Xcode bei jedem Build selbst ein. Gibt es Änderungen, die
 noch nicht eingecheckt sind, steht „mit lokalen Änderungen“ dabei. Ohne Git steht dort „unbekannt“.
+Hier lässt sich auch der [Name für die Begrüßung](#namen-für-die-begrüßung-einstellen) einstellen.
 
 ## Namen für die Begrüßung einstellen
 
-Beim Start begrüßt die App das Kind mit Namen, zum Beispiel „Hallo, Mia!“. Der Name steht absichtlich nicht im
-Repository, sondern in der Datei `Local.xcconfig`, die Git ignoriert. Ohne diese Datei sagt die App nur „Hallo!“.
+Beim Start begrüßt die App das Kind mit Namen, zum Beispiel „Hallo, Mia!“. Ohne Namen sagt sie nur „Hallo!“.
 
-1. Im Projektordner die Datei `Local.xcconfig` anlegen, falls sie fehlt, und diese Zeile eintragen:
+1. Auf dem Startbildschirm den ⓘ-Knopf drücken.
+2. „Name des Kindes“ auswählen, den Namen eintippen und mit „Fertig“ bestätigen. „Löschen“ entfernt ihn wieder.
 
-   ```
-   GREETING_NAME = Mia
-   ```
+Der neue Name gilt ab der nächsten Begrüßung, also beim nächsten Öffnen der App. Er wird nur auf dem Apple TV
+gespeichert und nirgendwohin gesendet. Wird die App gelöscht, ist auch der Name weg.
 
-2. Die App neu bauen oder mit `./Tools/testflight.sh` neu hochladen. Der Name wird beim Bauen fest eingetragen.
-
-Nach einem neuen Klon muss die Datei wieder angelegt werden. `Config.xcconfig` enthält nur die Standardwerte
-und sollte nicht geändert werden, sonst landet der Name in Git.
+Früher stand der Name als `GREETING_NAME` in `Local.xcconfig`. Diese Zeile hat keine Wirkung mehr und kann weg.
 
 ## Datenquellen
 
@@ -90,13 +87,13 @@ Voraussetzung ist ein kostenpflichtiges Apple-Entwicklerkonto.
    „Explicit“, keine Capabilities.
 4. In [App Store Connect](https://appstoreconnect.apple.com/apps) eine neue App anlegen: Plattform tvOS, die eigene
    Bundle-ID und ein noch freier Name. Die SKU ist frei wählbar.
-5. Falls gewünscht, den [Namen für die Begrüßung](#namen-für-die-begrüßung-einstellen) einstellen.
-6. `./Tools/testflight.sh` ausführen.
-7. In App Store Connect unter TestFlight eine interne Gruppe anlegen und die eigene Apple-ID als Tester hinzufügen.
-8. Auf dem Apple TV die App „TestFlight“ öffnen und Lauschbande installieren.
+5. `./Tools/testflight.sh` ausführen.
+6. In App Store Connect unter TestFlight eine interne Gruppe anlegen und die eigene Apple-ID als Tester hinzufügen.
+7. Auf dem Apple TV die App „TestFlight“ öffnen und Lauschbande installieren.
+8. Falls gewünscht, in der App den [Namen für die Begrüßung](#namen-für-die-begrüßung-einstellen) einstellen.
 
-Für eine neue Version genügt Schritt 6. Bundle-ID und Team-ID müssen dabei gleich bleiben.
+Für eine neue Version genügt Schritt 5. Bundle-ID und Team-ID müssen dabei gleich bleiben.
 
-TestFlight-Builds laufen nach 90 Tagen ab. Danach Schritt 6 wiederholen.
+TestFlight-Builds laufen nach 90 Tagen ab. Danach Schritt 5 wiederholen.
 
 App-Icon und Top-Shelf-Bild neu erzeugen: `./Tools/make-icons.sh`

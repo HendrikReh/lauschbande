@@ -13,11 +13,13 @@ struct HomeView: View {
     @State private var wasInBackground = false
     @State private var dances = false
     @State private var remoteUse = 0
+    @State private var types = false
 
     /// Nur solange Musik läuft, bleibt der Bildschirmschoner von Apple aus.
+    /// Wer den Namen am iPhone tippt, drückt keine Taste der Fernbedienung: Dann wartet der Tanz.
     private var watch: DanceWatch {
         DanceWatch(remoteUse: remoteUse,
-                   isOn: player.wantsToPlay && player.state != .offline && scenePhase == .active)
+                   isOn: player.wantsToPlay && player.state != .offline && scenePhase == .active && !types)
     }
 
     var body: some View {
@@ -69,6 +71,8 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showsInfo) {
             InfoView().presentationBackground(.clear).onPlayPauseCommand { player.toggle() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in types = true }
+        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidEndEditingNotification)) { _ in types = false }
         .task(id: watch) { await waitForDance() }
         .task(id: greetingRound) { await greet() }
         .task { await nowPlaying.poll() }
