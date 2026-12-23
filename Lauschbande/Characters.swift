@@ -287,6 +287,78 @@ enum Characters {
         }
     }
 
+    // MARK: Das Kind mit den braunen Zöpfen (tanzt nur in der Tanzszene mit)
+    static func child(_ base: GraphicsContext, _ pose: Pose) {
+        var g = base
+        let t = pose.time, beat = sin(t * 5.2)
+        let hop = max(0, beat) * 8 + pose.bass * 34
+        g.oval(0, 0, 96 - hop * 0.6, 13, .black.opacity(0.22))
+        g.translateBy(x: 0, y: -hop)
+        g.rotate(by: .degrees(sin(t * 2.6) * (3 + pose.mid * 4)))
+        let skin = Color(hex: 0xF5CDA6), hair = Color(hex: 0x5A3522), shine = Color(hex: 0x7A4B30)
+        let dress = Color(hex: 0xE8435A), cream = Color(hex: 0xFFF3DC), sun = Color(hex: 0xFFC843)
+
+        // Beine tippen im Wechsel auf
+        for side in [-1.0, 1.0] {
+            let step = max(0, beat * side) * (14 + pose.bass * 18)
+            let foot = p(side * (28 + step * 0.9), -22 - step)
+            g.line([p(side * 22, -92), foot], cream, 24)
+            g.line([p(foot.x - side * 4, foot.y + 2), p(foot.x + side * 12, foot.y + 8)], Color(hex: 0x7A4BB5), 27)
+        }
+        // Kleid, der Rock schwingt mit
+        let swing = sin(t * 2.6 - 0.6) * (7 + pose.mid * 12)
+        g.shape([p(-30, -196), p(30, -196), p(82 + swing, -84), p(-82 + swing, -84)], dress, round: 24)
+        g.curve(p(-84 + swing, -88), p(swing, -70), p(84 + swing, -88), cream, 10)
+        g.star(swing * 0.3, -142, 17, sun)
+
+        // Haare hinter dem Kopf, dann die Zöpfe: sie schwingen der Bewegung hinterher
+        g.oval(0, -292, 97, 90, hair)
+        for side in [-1.0, 1.0] {
+            let lag = sin(t * 2.6 - 1.1) * (10 + pose.mid * 14) + side * (6 + pose.bass * 26)
+            for i in 0..<5 {
+                let f = Double(i) / 4
+                let x = side * (92 + 16 * sin(f * 2.2)) + lag * f, y = -250 + f * 104 - pose.bass * f * 26
+                g.oval(x, y, 23 - f * 6, 20 - f * 3, hair)
+                g.curve(p(x - 11, y - 5), p(x, y + 7), p(x + 11, y - 5), shine, 4)
+                if i == 4 {
+                    g.oval(x, y + 19, 9, 8, dress)
+                    g.shape([p(x - 5, y + 28), p(x + 5, y + 28), p(x + 11, y + 48), p(x - 11, y + 48)], hair, round: 8)
+                }
+            }
+        }
+        // Arme: mal hoch, mal zur Seite
+        for side in [-1.0, 1.0] {
+            let up = 0.5 + 0.5 * sin(t * 2.6 + side * 0.9)
+            let hand = p(side * (142 - up * 8), -168 - up * 78 - pose.treble * 30)
+            g.line([p(side * 32, -182), p(side * 88, -166 - up * 14), hand], dress, 24)
+            g.oval(hand.x, hand.y, 16, 16, skin)
+        }
+        // Kopf mit Pony
+        for side in [-1.0, 1.0] { g.oval(side * 82, -262, 14, 17, skin) }
+        g.oval(0, -270, 83, 76, skin)
+        var fringe = Path()
+        fringe.move(to: p(-86, -282))
+        fringe.addCurve(to: p(86, -282), control1: p(-82, -392), control2: p(82, -392))
+        fringe.addQuadCurve(to: p(28, -318), control: p(62, -312))
+        fringe.addQuadCurve(to: p(-28, -318), control: p(0, -306))
+        fringe.addQuadCurve(to: p(-86, -282), control: p(-62, -312))
+        g.fill(fringe, with: .color(hair))
+        g.curve(p(-46, -344), p(0, -372), p(46, -344), shine, 7)
+        for side in [-1.0, 1.0] {   // Schleifen über den Zöpfen
+            let x = side * 90
+            g.shape([p(x, -290), p(x - 20, -304), p(x - 20, -276)], dress, round: 8)
+            g.shape([p(x, -290), p(x + 20, -304), p(x + 20, -276)], dress, round: 8)
+            g.oval(x, -290, 8, 8, sun)
+        }
+        for side in [-1.0, 1.0] {
+            g.eye(side * 33, -270, 21, pose, iris: Color(hex: 0x5B3420))
+            g.curve(p(side * 20, -301), p(side * 34, -308), p(side * 48, -300), hair, 5)
+        }
+        g.oval(0, -250, 7, 5, Color(hex: 0xE3A47E))
+        g.cheeks(56, -242)
+        g.smile(0, -234, 21, open: 0.35 + pose.mid * 0.5, Color(hex: 0x8C3F4F))
+    }
+
     // MARK: Fliegende Hexe, klein am Himmel
     static func flyer(_ base: GraphicsContext, _ pose: Pose) {
         let g = base.turned(-6 + sin(pose.time * 1.7) * 4, around: 0, 0)

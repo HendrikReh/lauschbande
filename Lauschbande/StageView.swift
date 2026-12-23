@@ -35,24 +35,10 @@ struct StageScene {
 
     /// Entwurfsfläche 1920 × 1080
     func draw(_ g: GraphicsContext) {
-        let t = pose.time, sky = self.sky
-        let full = CGRect(x: -200, y: 0, width: 2320, height: 1080)   // Rand für das Top-Shelf-Bild
-        g.fill(Path(full), with: .linearGradient(Gradient(colors: [sky.top, sky.bottom]),
-                                                  startPoint: .zero, endPoint: CGPoint(x: 0, y: 800)))
-        if sky.night {
-            for i in 0..<70 {
-                let twinkle = 0.45 + 0.4 * sin(t * (0.6 + noise(i, 3)) + Double(i))
-                let r = 1.5 + noise(i, 4) * 2.5
-                g.oval(noise(i, 1) * 1920, noise(i, 2) * 520, r, r, .white.opacity(max(0.1, twinkle)))
-            }
-        }
-        rainbow(g)
-        // Hügel
-        let snow = Color(hex: 0xEAF3FF)
-        g.oval(420, 1130, 980, 420, winter ? snow.opacity(sky.night ? 0.35 : 0.7) : sky.far)
-        g.oval(1560, 1150, 1000, 440, winter ? snow.opacity(sky.night ? 0.28 : 0.6) : sky.far)
-        g.oval(860, 1330, 1700, 560, winter ? (sky.night ? Color(hex: 0xA9BCE8) : snow) : sky.near)
-
+        let t = pose.time
+        backdrop(g)
+        rainbow(g, center: CGPoint(x: 720, y: 850))
+        hills(g)
         if pose.awake {
             notes(g, t)
             // Eine zweite Hexe zieht ab und zu ihre Runde, zwei kleine Feen flattern mit.
@@ -85,6 +71,63 @@ struct StageScene {
                        at: CGPoint(x: 850 + f * 70, y: 470 - f * 120))
             }
         }
+        snowfall(g)
+    }
+
+    /// Vollbild statt Bildschirmschoner: Das Kind tanzt mit der Bande. Alles bleibt in Bewegung
+    /// und die vier tauschen ständig die Plätze, damit sich auf dem Fernseher nichts einbrennt.
+    func drawDance(_ base: GraphicsContext) {
+        let t = pose.time
+        var g = base
+        g.translateBy(x: 960 + sin(t * 0.05) * 46, y: 1080)
+        g.scaleBy(x: 1.08, y: 1.08)
+        g.translateBy(x: -960, y: -1080 + sin(t * 0.037) * 20 + 20)
+        backdrop(g)
+        var arch = g
+        arch.translateBy(x: 960, y: 900)
+        arch.scaleBy(x: 1.3, y: 1.25)
+        rainbow(arch, center: .zero)
+        hills(g)
+        var witch = g
+        witch.translateBy(x: (t * 62).truncatingRemainder(dividingBy: 2500) - 250, y: 275 + sin(t * 0.9) * 26)
+        Characters.flyer(witch, pose)
+        notes(g, t, width: 1580)
+
+        for dancer in Dance.line(at: t) {
+            var c = g
+            c.translateBy(x: dancer.x, y: 880 + dancer.depth * 46)
+            let size = 1.08 + dancer.depth * 0.1
+            c.scaleBy(x: size * dancer.turn, y: size)
+            var own = pose
+            own.time += Double(dancer.id) * 0.4
+            [Characters.krimela, { Characters.lumi($0, $1) }, Characters.child, Characters.tamba][dancer.id](c, own)
+        }
+        snowfall(g)
+    }
+
+    private func backdrop(_ g: GraphicsContext) {
+        let t = pose.time, sky = self.sky
+        let full = CGRect(x: -200, y: 0, width: 2320, height: 1080)   // Rand für das Top-Shelf-Bild
+        g.fill(Path(full), with: .linearGradient(Gradient(colors: [sky.top, sky.bottom]),
+                                                  startPoint: .zero, endPoint: CGPoint(x: 0, y: 800)))
+        if sky.night {
+            for i in 0..<70 {
+                let twinkle = 0.45 + 0.4 * sin(t * (0.6 + noise(i, 3)) + Double(i))
+                let r = 1.5 + noise(i, 4) * 2.5
+                g.oval(noise(i, 1) * 1920, noise(i, 2) * 520, r, r, .white.opacity(max(0.1, twinkle)))
+            }
+        }
+    }
+
+    private func hills(_ g: GraphicsContext) {
+        let sky = self.sky, snow = Color(hex: 0xEAF3FF)
+        g.oval(420, 1130, 980, 420, winter ? snow.opacity(sky.night ? 0.35 : 0.7) : sky.far)
+        g.oval(1560, 1150, 1000, 440, winter ? snow.opacity(sky.night ? 0.28 : 0.6) : sky.far)
+        g.oval(860, 1330, 1700, 560, winter ? (sky.night ? Color(hex: 0xA9BCE8) : snow) : sky.near)
+    }
+
+    private func snowfall(_ g: GraphicsContext) {
+        let t = pose.time
         if winter {
             for i in 0..<80 {
                 let speed = 26 + noise(i, 7) * 44
@@ -98,9 +141,8 @@ struct StageScene {
 
     /// Der Regenbogen ist die Musikanzeige: jede Farbe gehört zu zwei Frequenzbändern,
     /// tiefe Töne innen, hohe außen. Laute Töne machen den Streifen dicker und heller.
-    private func rainbow(_ g: GraphicsContext) {
+    private func rainbow(_ g: GraphicsContext, center: CGPoint) {
         let colors: [UInt32] = [0xA06BFF, 0x5B7BFF, 0x35BDF2, 0x3FD68A, 0xFFE05C, 0xFF9F45, 0xFF5D73]
-        let center = CGPoint(x: 720, y: 850)
         func arc(_ radius: Double) -> Path {
             var p = Path()
             p.addArc(center: center, radius: radius, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
@@ -117,12 +159,12 @@ struct StageScene {
         }
     }
 
-    private func notes(_ g: GraphicsContext, _ t: Double) {
+    private func notes(_ g: GraphicsContext, _ t: Double, width: Double = 1100) {
         let symbols = ["music.note", "sparkles", "star.fill"]
         for i in 0..<7 {
             let f = (t * 0.11 + noise(i, 11)).truncatingRemainder(dividingBy: 1)
             var c = g
-            c.translateBy(x: 170 + noise(i, 12) * 1100 + sin(t + Double(i)) * 26, y: 600 - f * 360)
+            c.translateBy(x: 170 + noise(i, 12) * width + sin(t + Double(i)) * 26, y: 600 - f * 360)
             c.opacity = sin(f * .pi) * (0.25 + pose.mid * 0.6)
             c.rotate(by: .degrees(sin(t * 1.4 + Double(i)) * 14))
             c.draw(Text(Image(systemName: symbols[i % 3])).font(.system(size: 34 + noise(i, 13) * 20, weight: .bold))
@@ -131,7 +173,45 @@ struct StageScene {
     }
 }
 
+/// Reihentanz mit vier Plätzen: Alle paar Takte wechseln Nachbarn die Seite und drehen sich dabei.
+enum Dance {
+    struct Dancer {
+        let id: Int
+        let x, depth, turn: Double
+    }
+
+    static let period = 9.0, swap = 2.4
+    private static let child = 2
+
+    static func line(at time: Double) -> [Dancer] {
+        let round = Int(time / period), f = min(1, time.truncatingRemainder(dividingBy: period) / swap)
+        let before = order(round), after = order(round + 1), eased = f * f * (3 - 2 * f)
+        return (0..<4).map { id in
+            let from = Double(before.firstIndex(of: id)!), to = Double(after.firstIndex(of: id)!)
+            let moves = from != to
+            // Das Kind tanzt immer vorn vorbei, sonst wer nach rechts geht.
+            let partner = after[Int(from)]
+            let front = id == child || (partner != child && to > from)
+            let depth = moves ? sin(f * .pi) * (front ? 1 : -1) : 0
+            let spin = moves ? cos(eased * 2 * .pi) : 1
+            return Dancer(id: id, x: 324 + (from + (to - from) * eased) * 424, depth: depth,
+                          turn: abs(spin) < 0.12 ? (spin < 0 ? -0.12 : 0.12) : spin)
+        }
+        .sorted { $0.depth < $1.depth }
+    }
+
+    /// Abwechselnd tauschen die äußeren Paare und die beiden in der Mitte, nach acht Runden beginnt es von vorn.
+    static func order(_ round: Int) -> [Int] {
+        var line = [0, 1, 2, 3]
+        for i in 0..<(round % 8) {
+            if i.isMultiple(of: 2) { line.swapAt(0, 1); line.swapAt(2, 3) } else { line.swapAt(1, 2) }
+        }
+        return line
+    }
+}
+
 struct StageView: View {
+    var dances = false
     @EnvironmentObject private var player: RadioPlayer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -140,7 +220,8 @@ struct StageView: View {
             Canvas { context, size in
                 var g = context
                 g.scaleBy(x: size.width / 1920, y: size.height / 1080)
-                scene(at: timeline.date).draw(g)
+                let scene = scene(at: timeline.date)
+                dances ? scene.drawDance(g) : scene.draw(g)
             }
         }
         .accessibilityHidden(true)

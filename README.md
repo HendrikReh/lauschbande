@@ -8,6 +8,9 @@ Einhorn Tamba, Fee Lumi und die nette Hexe Krimela sind eigene Figuren, komplett
 Tamba tanzt zu den Bässen, Krimela und ihr Kessel folgen den Stimmen, Lumi zaubert zu den hohen Tönen.
 Der Regenbogen ist die Musikanzeige. Bei Pause schlafen alle ein.
 
+Läuft Musik und niemand drückt zwei Minuten lang eine Taste, tanzt ein Kind mit der Bande im Vollbild.
+Die Szene ersetzt in der App den Bildschirmschoner von Apple. Jede Taste führt zurück.
+
 ![Startbildschirm: Hexe, Fee und Einhorn vor dem Regenbogen, daneben die nächsten Sendungen](docs/screenshots/start.png)
 
 | Begrüßung | Pause | Programm |

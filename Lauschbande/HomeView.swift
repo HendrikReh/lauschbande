@@ -10,10 +10,18 @@ struct HomeView: View {
     @State private var greets = false
     @State private var greetingRound = 0
     @State private var wasInBackground = false
+    @State private var dances = false
+    @State private var remoteUse = 0
+
+    /// Nur solange Musik läuft, bleibt der Bildschirmschoner von Apple aus.
+    private var watch: DanceWatch {
+        DanceWatch(remoteUse: remoteUse,
+                   isOn: player.wantsToPlay && player.state != .offline && scenePhase == .active)
+    }
 
     var body: some View {
         ZStack {
-            StageView().ignoresSafeArea()
+            StageView(dances: dances).id(dances).transition(.opacity).ignoresSafeArea()
             VStack(spacing: 0) {
                 HStack(alignment: .top) {
                     Text("Lauschbande")
@@ -36,9 +44,15 @@ struct HomeView: View {
                 }
                 .buttonStyle(StageButtonStyle())
             }
+            .opacity(dances ? 0 : 1)
+            .disabled(dances)
+            if dances {
+                DanceExit { endDance() }.ignoresSafeArea()
+            }
         }
+        .background(RemoteWatcher { remoteUse += 1 })
         .overlay(alignment: .topLeading) {
-            if greets {
+            if greets, !dances {
                 GreetingView()
                     .frame(width: 1240)   // mittig über dem Regenbogen, links neben der Vorschau
                     .padding(.top, 90)
@@ -49,6 +63,7 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showsWeek) {
             WeekView(programme: programme.programme).onPlayPauseCommand { player.toggle() }
         }
+        .task(id: watch) { await waitForDance() }
         .task(id: greetingRound) { await greet() }
         .task { await nowPlaying.poll() }
         .task { await programme.poll() }
@@ -62,6 +77,24 @@ struct HomeView: View {
                 greetingRound += 1
             }
         }
+    }
+
+    private func waitForDance() async {
+        UIApplication.shared.isIdleTimerDisabled = watch.isOn
+        guard watch.isOn else { return endDance() }
+        try? await Task.sleep(for: .seconds(DanceWatch.startsAfter))
+        guard !Task.isCancelled else { return }
+        showsWeek = false
+        withAnimation(.easeInOut(duration: 1.2)) { dances = true }
+        // Schläft das Kind ein, soll das Apple TV irgendwann trotzdem ausgehen dürfen.
+        try? await Task.sleep(for: .seconds(DanceWatch.restsAfter))
+        guard !Task.isCancelled else { return }
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    private func endDance() {
+        guard dances else { return }
+        withAnimation(.easeInOut(duration: 0.5)) { dances = false }
     }
 
     private func greet() async {
