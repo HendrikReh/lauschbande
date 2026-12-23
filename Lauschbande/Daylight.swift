@@ -22,7 +22,17 @@ enum Daylight {
     /// Zum Testen: Startargument `-StageHour 22.5` zeigt die Bühne wie um halb elf abends.
     private static let testHour = UserDefaults.standard.object(forKey: "StageHour").map { _ in UserDefaults.standard.double(forKey: "StageHour") }
 
-    static func stageDate(_ now: Date) -> Date {
-        testHour.map { Schedule.calendar.startOfDay(for: now).addingTimeInterval($0 * 3600) } ?? now
+    /// Zum Testen: Mit dem Startargument `-StageDate 2027-03-28T14:30` läuft die Uhr der Bühne ab diesem Zeitpunkt.
+    private static let testShift: TimeInterval = {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.timeZone = Schedule.calendar.timeZone
+        format.dateFormat = "yyyy-MM-dd'T'HH:mm"
+        return UserDefaults.standard.string(forKey: "StageDate").flatMap(format.date)?.timeIntervalSinceNow ?? 0
+    }()
+
+    static func stageDate(_ real: Date) -> Date {
+        let now = real.addingTimeInterval(testShift)
+        return testHour.map { Schedule.calendar.startOfDay(for: now).addingTimeInterval($0 * 3600) } ?? now
     }
 }

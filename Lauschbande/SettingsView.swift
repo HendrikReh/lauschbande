@@ -31,7 +31,8 @@ struct SettingsView: View {
                 }
                 .focusSection()
                 HStack(spacing: 22) {
-                    label("Abwechseln")
+                    label("Automatisch")
+                    option("Passend zum Datum", symbol: "calendar", isChosen: show.choice == .date) { show.choose(.date) }
                     option("Zufällig", symbol: "shuffle", isChosen: show.choice == .random) { show.choose(.random) }
                     option("Der Reihe nach", symbol: "repeat", isChosen: show.choice == .sequence) { show.choose(.sequence) }
                 }

@@ -16,7 +16,9 @@ import SwiftUI
     private var timer: Task<Void, Never>?
 
     /// Zum Testen: Startargument `-ThemeAfter 5` wechselt alle fünf Sekunden.
+    /// Beim Datum genügt ein Blick pro Minute, damit die Szene kurz nach Mitternacht wechselt.
     private var seconds: Double {
+        if choice == .date { return 60 }
         let test = UserDefaults.standard.double(forKey: "ThemeAfter")
         return test > 0 ? test : Double(minutes) * 60
     }
@@ -68,7 +70,7 @@ import SwiftUI
 
     private func restart() {
         timer?.cancel()
-        guard choice.changes else { return }
+        guard choice.changes || choice == .date else { return }
         timer = Task { [weak self] in
             while let wait = self?.seconds {
                 try? await Task.sleep(for: .seconds(wait))

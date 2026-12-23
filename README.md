@@ -39,20 +39,36 @@ im Sommer. Das Feuerwerk an Silvester beginnt mit der Dämmerung. Es blüht lang
 
 Zum Testen in Xcode gibt es Startargumente: `-ThemeChoice christmas` legt die Szene fest (weitere Werte stehen in
 `Lauschbande/Theme.swift`), `-StageHour 22.5` zeigt den Himmel von 22:30 Uhr und `-ThemeAfter 10` wechselt bei
-„Zufällig“ und „Der Reihe nach“ alle zehn Sekunden.
+„Zufällig“ und „Der Reihe nach“ alle zehn Sekunden. `-ThemeChoice date -StageDate 2027-03-28T14:30` zeigt die Szene,
+die an diesem Tag von selbst käme.
 
 ## Einstellungen
 
-![Einstellungen mit dem Namen des Kindes, acht Szenen zur Auswahl, Zufällig, Der Reihe nach und dem Wechsel in Minuten](docs/screenshots/einstellungen.png)
+![Einstellungen mit dem Namen des Kindes, acht Szenen zur Auswahl, Passend zum Datum, Zufällig, Der Reihe nach und dem Wechsel in Minuten](docs/screenshots/einstellungen.png)
 
 Der Zahnrad-Knopf neben „Programm“ öffnet die Einstellungen. Alles gilt sofort und wird nur auf dem Apple TV gespeichert.
 
 - **Szene:** Eine der acht Szenen auswählen, dann bleibt sie immer an.
+- **Passend zum Datum:** Feste und Jahreszeiten kommen von selbst, der Wechsel passiert kurz nach Mitternacht
+  (siehe unten).
 - **Zufällig:** Die App sucht die Szenen selbst aus, nie zweimal hintereinander dieselbe.
 - **Der Reihe nach:** Winter, Frühling, Ostern, Sommer, Herbst, Halloween, Weihnachten, Silvester und wieder von vorn.
 - **Wechsel alle:** 1, 5, 15, 30 oder 60 Minuten. Das gilt für „Zufällig“ und „Der Reihe nach“. Auch beim Öffnen der
   App kommt dann die nächste Szene.
 - **Name des Kindes:** für die [Begrüßung](#namen-für-die-begrüßung-einstellen)
+
+So läuft das Jahr bei „Passend zum Datum“. Feste gehen vor:
+
+| Szene | Zeitraum |
+| --- | --- |
+| Winter | 2. Januar bis Ende Februar |
+| Frühling | März bis Mai |
+| Ostern | Palmsonntag bis Ostermontag, jedes Jahr neu berechnet |
+| Sommer | Juni bis August |
+| Herbst | September bis November |
+| Halloween | 25. bis 31. Oktober |
+| Weihnachten | 1. bis 30. Dezember |
+| Silvester | 31. Dezember und 1. Januar |
 
 ## Tanzszene statt Bildschirmschoner
 
