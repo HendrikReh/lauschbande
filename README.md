@@ -6,6 +6,12 @@ Einhorn Tamba, Fee Lumi und die nette Hexe Krimela sind eigene Figuren, komplett
 Tamba tanzt zu den Bässen, Krimela und ihr Kessel folgen den Stimmen, Lumi zaubert zu den hohen Tönen.
 Der Regenbogen ist die Musikanzeige. Bei Pause schlafen alle ein.
 
+![Startbildschirm: Hexe, Fee und Einhorn vor dem Regenbogen, daneben die nächsten Sendungen](docs/screenshots/start.png)
+
+| Begrüßung | Pause | Programm |
+| --- | --- | --- |
+| ![Begrüßung „Hallo!“ beim Start](docs/screenshots/begruessung.png) | ![Bei Pause schlafen alle Figuren](docs/screenshots/pause.png) | ![Programmvorschau für die Woche](docs/screenshots/programm.png) |
+
 ## Namen für die Begrüßung einstellen
 
 Beim Start begrüßt die App das Kind mit Namen, zum Beispiel „Hallo, Mia!“. Der Name steht absichtlich nicht im
