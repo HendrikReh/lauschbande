@@ -1,8 +1,18 @@
 #!/bin/bash
 # Baut die App, signiert sie und lädt sie zu TestFlight hoch (nur interne Tester).
+# Mit --app-store lässt sich der Build danach auch im App Store einreichen, siehe docs/app-store/README.md.
 # Voraussetzungen: siehe README.md
 set -euo pipefail
 cd "$(dirname "$0")/.."
+store=""
+case "${1:-}" in
+  "") ;;
+  --app-store) store=1 ;;
+  *) echo "Aufruf: $0 [--app-store]" >&2; exit 2 ;;
+esac
+if [ -n "$store" ] && [ -n "$(git status --porcelain)" ]; then
+  echo "Bitte zuerst alles committen: Der Build soll zu einem Git-Commit passen." >&2; exit 1
+fi
 xcode="/Volumes/OWC Envoy Ultra/Applications/Xcode.app/Contents/Developer"
 if [ -z "${DEVELOPER_DIR:-}" ] && [ -d "$xcode" ]; then export DEVELOPER_DIR="$xcode"; fi
 
@@ -16,6 +26,7 @@ team=$(xcodebuild -project Lauschbande.xcodeproj -scheme Lauschbande -configurat
   | awk '$1 == "DEVELOPMENT_TEAM" {print $3; exit}')
 cp Tools/ExportOptions.plist build/ExportOptions.plist
 plutil -insert teamID -string "$team" build/ExportOptions.plist
+if [ -n "$store" ]; then plutil -replace testFlightInternalTestingOnly -bool NO build/ExportOptions.plist; fi
 
 # Nur Systempfade: Mit rsync aus Homebrew bricht der Export mit "Copy failed" ab.
 PATH=/usr/bin:/bin:/usr/sbin:/sbin xcodebuild -exportArchive -archivePath build/Lauschbande.xcarchive \

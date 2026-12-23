@@ -1,0 +1,16 @@
+Kurz gesagt
+Lauschbande sammelt keine Daten über dich oder dein Kind. Es gibt keine Werbung, keine eingebaute Nutzungsanalyse und kein Benutzerkonto.
+
+Auf dem Apple TV
+Der Name des Kindes und die Einstellungen werden nur auf diesem Apple TV gespeichert und nicht an andere gesendet. Wer die App löscht, löscht auch diese Angaben.
+
+Im Internet
+Ton und Programm kommen direkt vom WDR und von der ARD. Deren Server erhalten dabei, wie bei jeder Internetverbindung, die IP-Adresse und technische Angaben wie den Namen der App und die Systemversion. Wie sie damit umgehen, steht in den Datenschutzhinweisen des WDR und der ARD.
+
+Von Apple
+Wenn du es in tvOS erlaubst, stellt Apple dem Entwickler Absturzberichte und zusammengefasste Statistiken bereit. Der Name des Kindes gehört nicht dazu.
+
+Verantwortlich und Kontakt
+Hendrik Reh, github.com/HendrikReh/lauschbande/issues
+
+Stand: 23. Dezember 2026

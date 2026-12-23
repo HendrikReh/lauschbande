@@ -46,6 +46,11 @@ nav .outline { border: 2px solid rgb(255 255 255 / .4); border-radius: 99px; pad
 figcaption { display: flex; align-items: center; gap: 20px; margin-top: 20px; color: #c3cbf0; font-size: 1rem; }
 #toggle { min-width: 142px; }
 
+.text { max-width: 760px; padding: 40px 0 88px; }
+.text h2 { font-size: 1.5rem; margin-top: 40px; }
+.text h2 + p { margin-top: 8px; }
+.text a { overflow-wrap: anywhere; }
+
 .snow { background: var(--snow); color: var(--ink); padding: 88px 0; border-top: 10px solid; border-image: linear-gradient(90deg, var(--rainbow)) 1; }
 .lead { font-size: 1.2rem; max-width: 38em; }
 .cast { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }

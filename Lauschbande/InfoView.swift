@@ -34,6 +34,7 @@ enum AppInfo {
 struct InfoView: View {
     @EnvironmentObject private var player: RadioPlayer
     @Environment(\.dismiss) private var dismiss
+    @State private var showsPrivacy = false
 
     private var sound: String {
         switch player.state {
@@ -47,33 +48,46 @@ struct InfoView: View {
     var body: some View {
         ZStack {
             Color.black.opacity(0.6).ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 30) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Lauschbande").font(.system(size: 60, weight: .heavy, design: .rounded))
-                    Text(AppInfo.copyright).font(.system(size: 30, weight: .bold, design: .rounded))
-                    Text("Ein privates Projekt, kein Angebot des WDR. Das MausRadio ist ein Programm des WDR.")
-                        .font(.system(size: 26, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.8))
+            Group {
+                if showsPrivacy {
+                    PrivacyText { showsPrivacy = false }
+                } else {
+                    details
                 }
-                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 36, verticalSpacing: 14) {
-                    row("Version", AppInfo.version)
-                    row("Git-Commit", AppInfo.commit)
-                    row("Quellcode", "github.com/HendrikReh/lauschbande")
-                    Divider().overlay(.white.opacity(0.3)).padding(.vertical, 6)
-                    row("Ton", sound)
-                    row("Programm", "ARD-Programm-API und kinder.wdr.de")
-                    row("Gerät", AppInfo.device)
-                    row("Gebaut mit", AppInfo.sdk)
-                    row("Technik", "SwiftUI, Canvas, AVAudioEngine")
-                    row("App-ID", AppInfo.bundleID)
-                }
-                Button("Schließen") { dismiss() }
-                    .buttonStyle(StageButtonStyle())
-                    .frame(maxWidth: .infinity)
             }
             .padding(56)
             .frame(width: 1240)
             .background(Color(hex: 0x1B2357), in: RoundedRectangle(cornerRadius: 56))
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 30) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Lauschbande").font(.system(size: 60, weight: .heavy, design: .rounded))
+                Text(AppInfo.copyright).font(.system(size: 30, weight: .bold, design: .rounded))
+                Text("Ein privates Projekt, kein Angebot des WDR. Das MausRadio ist ein Programm des WDR.")
+                    .font(.system(size: 26, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 36, verticalSpacing: 14) {
+                row("Version", AppInfo.version)
+                row("Git-Commit", AppInfo.commit)
+                row("Quellcode", "github.com/HendrikReh/lauschbande")
+                Divider().overlay(.white.opacity(0.3)).padding(.vertical, 6)
+                row("Ton", sound)
+                row("Programm", "ARD-Programm-API und kinder.wdr.de")
+                row("Gerät", AppInfo.device)
+                row("Gebaut mit", AppInfo.sdk)
+                row("Technik", "SwiftUI, Canvas, AVAudioEngine")
+                row("App-ID", AppInfo.bundleID)
+            }
+            HStack(spacing: 32) {
+                Button("Schließen") { dismiss() }
+                Button("Datenschutz") { showsPrivacy = true }
+            }
+            .buttonStyle(StageButtonStyle())
+            .frame(maxWidth: .infinity)
         }
     }
 
@@ -84,5 +98,38 @@ struct InfoView: View {
         }
         .font(.system(size: 29, weight: .semibold, design: .rounded))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Der Datenschutztext aus `Datenschutz.txt`. Derselbe Text gehört in App Store Connect ins Feld für Apple TV.
+/// Absätze sind durch Leerzeilen getrennt, die erste Zeile ist jeweils die Überschrift.
+private struct PrivacyText: View {
+    let goBack: () -> Void
+
+    private static let blocks: [[String]] = {
+        guard let url = Bundle.main.url(forResource: "Datenschutz", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return text.components(separatedBy: "\n\n").map { $0.split(separator: "\n").map(String.init) }
+    }()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text("Datenschutz").font(.system(size: 56, weight: .heavy, design: .rounded))
+            ForEach(Self.blocks, id: \.self) { block in
+                VStack(alignment: .leading, spacing: 2) {
+                    if block.count > 1 {
+                        Text(block[0]).font(.system(size: 27, weight: .bold, design: .rounded)).foregroundStyle(Color(hex: 0xFFD166))
+                    }
+                    Text(block.dropFirst(block.count > 1 ? 1 : 0).joined(separator: "\n"))
+                        .font(.system(size: 26, weight: .medium, design: .rounded))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Button("Zurück", action: goBack)
+                .buttonStyle(StageButtonStyle())
+                .frame(maxWidth: .infinity)
+        }
+        .onExitCommand(perform: goBack)
     }
 }

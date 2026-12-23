@@ -96,6 +96,9 @@ Der runde ⓘ-Knopf ganz rechts zeigt Version, Git-Commit, Copyright und technis
 aktuellen Tonweg und das Apple-TV-Modell. Den Commit trägt Xcode bei jedem Build selbst ein. Gibt es Änderungen, die
 noch nicht eingecheckt sind, steht „mit lokalen Änderungen“ dabei. Ohne Git steht dort „unbekannt“.
 
+„Datenschutz“ öffnet dort die Datenschutzhinweise. Der Text steht in `Lauschbande/Datenschutz.txt` und für die Projektseite
+noch einmal in `pages/datenschutz.html`.
+
 ## Namen für die Begrüßung einstellen
 
 Beim Start begrüßt die App das Kind mit Namen, zum Beispiel „Hallo, Mia!“. Ohne Namen sagt sie nur „Hallo!“.
@@ -147,5 +150,8 @@ Voraussetzung ist ein kostenpflichtiges Apple-Entwicklerkonto.
 Für eine neue Version genügt Schritt 5. Bundle-ID und Team-ID müssen dabei gleich bleiben.
 
 TestFlight-Builds laufen nach 90 Tagen ab. Danach Schritt 5 wiederholen.
+
+Texte, Bilder und Ablauf für eine Einreichung im App Store stehen in [docs/app-store](docs/app-store/README.md). Dafür
+fehlt noch die Erlaubnis des WDR.
 
 App-Icon und Top-Shelf-Bild neu erzeugen: `./Tools/make-icons.sh`
