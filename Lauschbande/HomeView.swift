@@ -7,6 +7,7 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsWeek = false
+    @State private var showsInfo = false
     @State private var greets = false
     @State private var greetingRound = 0
     @State private var wasInBackground = false
@@ -41,6 +42,8 @@ struct HomeView: View {
                     Button { showsWeek = true } label: {
                         Label("Programm", systemImage: "calendar").frame(minWidth: 230)
                     }
+                    Button { showsInfo = true } label: { Image(systemName: "info.circle") }
+                        .accessibilityLabel("Info")
                 }
                 .buttonStyle(StageButtonStyle())
             }
@@ -62,6 +65,9 @@ struct HomeView: View {
         .onPlayPauseCommand { player.toggle() }
         .fullScreenCover(isPresented: $showsWeek) {
             WeekView(programme: programme.programme).onPlayPauseCommand { player.toggle() }
+        }
+        .fullScreenCover(isPresented: $showsInfo) {
+            InfoView().presentationBackground(.clear).onPlayPauseCommand { player.toggle() }
         }
         .task(id: watch) { await waitForDance() }
         .task(id: greetingRound) { await greet() }
@@ -85,6 +91,7 @@ struct HomeView: View {
         try? await Task.sleep(for: .seconds(DanceWatch.startsAfter))
         guard !Task.isCancelled else { return }
         showsWeek = false
+        showsInfo = false
         withAnimation(.easeInOut(duration: 1.2)) { dances = true }
         // Schläft das Kind ein, soll das Apple TV irgendwann trotzdem ausgehen dürfen.
         try? await Task.sleep(for: .seconds(DanceWatch.restsAfter))
